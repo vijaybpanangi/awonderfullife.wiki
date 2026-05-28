@@ -1,17 +1,62 @@
-# A Wonderful Life — Wiki
+# A Wonderful Life — Project Wiki
 
-**Project documentation lives in the repo, not in this wiki.** This page is kept as a signpost so the Wiki tab points somewhere useful instead of looking unfinished.
+> *Data, life, and the space between.*
 
-If you landed here looking for context on the project, please open the main repo and these files:
+This Wiki is the long-form companion to the [main repo](https://github.com/vijaybpanangi/awonderfullife). The repo's `README.md`, `CLAUDE.md`, `CHANGELOG.md`, and `ROADMAP.md` are the canonical source of truth for anything operational; this Wiki is where the *reasoning*, *context*, and *narrative* live — material that would otherwise bloat the repo home or sit awkwardly inside Markdown files next to code.
 
-- **[README.md](https://github.com/vijaybpanangi/awonderfullife/blob/main/README.md)** — what this project is, how to preview and deploy, the three-places rule for adding a post
-- **[CHANGELOG.md](https://github.com/vijaybpanangi/awonderfullife/blob/main/CHANGELOG.md)** — what has shipped, in chronological order
-- **[ROADMAP.md](https://github.com/vijaybpanangi/awonderfullife/blob/main/ROADMAP.md)** — what is planned next (curated hero photography, email migration, canonical-URL redirect, alt-text simplification, drop `.html` from internal links)
-- **[CLAUDE.md](https://github.com/vijaybpanangi/awonderfullife/blob/main/CLAUDE.md)** — operating notes for Claude Code sessions working in this repo
-- **[docs/superpowers/](https://github.com/vijaybpanangi/awonderfullife/tree/main/docs/superpowers)** — design specs and implementation plans for non-trivial changes (the May 2026 redesign spec + plan are in there)
+The live blog is at **[awonderfullife.ca](https://awonderfullife.ca)**.
 
-The live site is at **[awonderfullife.ca](https://awonderfullife.ca)**.
+## What you'll find here
 
----
+| Page | What it covers |
+|---|---|
+| [About the Blog](About-the-Blog) | Vijay's voice, the tagline, the topics covered, the audiences who read it |
+| [The Five Categories](The-Five-Categories) | Reflection, Society, Politics, Technology, Travel — what each contains and why |
+| [Post Catalog](Post-Catalog) | All 16 essays with dates, categories, and links to the live versions |
+| [Site Architecture](Site-Architecture) | File layout, post structure, the kicker pattern, faceted browsing |
+| [Design System](Design-System) | Manrope typography, the editorial-blue palette, design tokens, component vocabulary |
+| [Adding a Post](Adding-a-Post) | The three-places rule, step-by-step, hero image guidance |
+| [Hero Photography](Hero-Photography) | Current Picsum stand-ins, the Unsplash migration plan, image-sizing details |
+| [Deployment](Deployment) | Cloudflare Workers + Static Assets, `wrangler.jsonc`, `.assetsignore`, the custom-domain setup |
+| [The May 2026 Redesign](The-May-2026-Redesign) | The full brainstorm → spec → plan → execute narrative — 17 commits in one day, what changed and why |
+| [Roadmap](Roadmap) | Curated photography, email migration, canonical-URL redirect, alt-text, drop-`.html` |
+| [AI-Assisted Development](AI-Assisted-Development) | How this blog is maintained with Claude Code — the workflow, the docs system, the memory layer |
 
-*Why keep this page minimal?* The repo already holds the authoritative documentation. Duplicating it here would create a second source of truth that drifts over time. The Wiki tab is preserved purely as a way-finder for visitors who click it by habit.
+## Quick orientation
+
+- **What it is:** A personal essay blog by **Vijay Panangipally** — a data-driven storyteller, observer of the world, and writer based in Southern Ontario.
+- **Tagline:** *Data, life, and the space between.*
+- **Tech stack:** Plain static HTML + one CSS file (`assets/css/style.css`, ~370 lines). No build system, no framework, no JavaScript bundle. Each page is hand-written.
+- **Typography:** Manrope (humanist sans-serif, GE-Inspira-adjacent).
+- **Palette:** Crisp white + near-black ink + deep editorial blue. 800px container.
+- **Content as of this writing:** 16 essays across five categories (Reflection, Society, Politics, Technology, Travel).
+- **Deploy:** Cloudflare Workers with Static Assets. Push to `main` → auto-build → live in ~30s.
+- **Live at:** [awonderfullife.ca](https://awonderfullife.ca) (and [www.awonderfullife.ca](https://www.awonderfullife.ca) as a second custom domain mirror).
+
+## Where things live
+
+| Looking for... | Open... |
+|---|---|
+| What the project is, how to preview/deploy | [`README.md`](https://github.com/vijaybpanangi/awonderfullife/blob/main/README.md) |
+| Operating notes for Claude sessions | [`CLAUDE.md`](https://github.com/vijaybpanangi/awonderfullife/blob/main/CLAUDE.md) |
+| Past — what has shipped | [`CHANGELOG.md`](https://github.com/vijaybpanangi/awonderfullife/blob/main/CHANGELOG.md) |
+| Future — planned work and deferred items | [`ROADMAP.md`](https://github.com/vijaybpanangi/awonderfullife/blob/main/ROADMAP.md) |
+| The May 2026 redesign spec + plan | [`docs/superpowers/`](https://github.com/vijaybpanangi/awonderfullife/tree/main/docs/superpowers) |
+| Long-form context for why decisions were made | This Wiki |
+
+## Reading order
+
+If you're new to the project, the gentle on-ramp is:
+
+1. [About the Blog](About-the-Blog) — what it is, who's writing
+2. [The Five Categories](The-Five-Categories) — what kinds of essays
+3. [Post Catalog](Post-Catalog) — the actual material
+4. [Adding a Post](Adding-a-Post) — what you'll do day-to-day if you maintain it
+
+If you're here to understand the build or the design choices, jump to:
+
+1. [Site Architecture](Site-Architecture)
+2. [Design System](Design-System)
+3. [The May 2026 Redesign](The-May-2026-Redesign) for the story behind the current state
+
+If you're a future Claude session, start with [AI-Assisted Development](AI-Assisted-Development).
