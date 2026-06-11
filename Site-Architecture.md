@@ -7,8 +7,8 @@ Plain static HTML, one global stylesheet, no build system, no framework, no Java
 ```
 /                              ← Repo root = site root
 │
-├── index.html                 ← Homepage — thumbnail list of all posts (newest first)
-├── about.html                 ← About page (round portrait + prose)
+├── index.html                 ← Homepage — featured opener + illustrated 2-col card grid (newest first)
+├── about.html                 ← About page (180×180 editorial-square portrait + prose)
 ├── archive.html               ← Year-grouped compact list + faceted browsing strip
 │
 ├── categories/                ← Per-category pages
@@ -25,7 +25,7 @@ Plain static HTML, one global stylesheet, no build system, no framework, no Java
 │
 ├── assets/
 │   ├── css/
-│   │   └── style.css          ← Single global stylesheet (~370 lines)
+│   │   └── style.css          ← Single global stylesheet (~480 lines)
 │   └── images/
 │       ├── vijay.jpg          ← Author portrait used on About page
 │       └── posts/
@@ -48,20 +48,17 @@ Plain static HTML, one global stylesheet, no build system, no framework, no Java
 
 ### Homepage (`/index.html`)
 
-The first thing visitors see. Lists all 16 posts in newest-first order. Each row is a flex layout:
+The first thing visitors see. Two sections:
 
-- **Thumbnail** (`<img class="post-thumb">`) — 120 × 90 px on desktop, 90 × 68 on mobile.
-- **Body block** — contains:
-  - `<a class="kicker">` — uppercase tracked category label, linking to the category page.
-  - `<h2 class="post-title">` with `<a>` linking to the post.
-  - `<p class="post-excerpt">` — a short summary.
-  - `<p class="post-date">` — uppercase tracked date.
+1. **Featured opener** — the most recent post at full width. A `.featured` block wraps a `.featured-link` anchor containing the illustration at full width (`<img>` inside `.featured-link`), then a kicker and `<h2 class="post-title">` below. The featured section uses `.container--wide` (1080px) for breathing room.
 
-Below the post list: a newsletter signup card (Buttondown integration). Footer: copyright line.
+2. **Illustrated card grid** — the remaining 15 posts in a 2-column `.card-grid`. Each `.card` contains a `.card-link` anchor wrapping the illustration, then a kicker, `<h2 class="post-title">`, and `<p class="post-excerpt">`. Also uses `.container--wide`.
+
+Below the card grid: a newsletter signup card (Buttondown integration). Footer: copyright line.
 
 ### About page (`/about.html`)
 
-Single-column layout — round 150 × 150 px portrait at the top, "Welcome — I'm Vijay" headline, prose below. No nav modifications. Simple structure.
+Single-column layout — editorial 180 × 180 px square-framed portrait at the top, "Welcome — I'm Vijay" headline, prose below. No nav modifications. Simple structure.
 
 ### Archive page (`/archive.html`)
 
@@ -75,7 +72,7 @@ Two parts:
 
 ### Category pages (`/categories/<slug>.html`)
 
-Same structure as the archive page, but filtered to one category. The faceted browsing strip is identical except that the current category's pill is `is-current`. The post list only shows posts in that category, still year-grouped.
+The faceted browsing strip (category pills + period chips) appears at the top, identical to the archive page except the current category's pill is `is-current`. Below the strip: an **illustrated card grid** (same `.card-grid` / `.card` / `.card-link` components as the homepage) showing only posts in that category, still year-grouped under `<h1 class="archive-year">` headings.
 
 Period chips only show years that have posts in this category. For example, the Politics category only has 2024 posts, so its Period row shows just `[2024]`.
 
@@ -88,16 +85,32 @@ Each post is a standalone HTML file. The structure inside `<main>`:
   <header class="post-header">
     <a class="kicker" href="../categories/<slug>.html">Category</a>
     <h1>Post Title</h1>
-    <p class="post-byline">VIJAY PANANGIPALLY · DATE</p>
+    <p class="post-byline">VIJAY PANANGIPALLY · DATE · N MIN READ</p>
   </header>
   <img class="post-hero" src="../assets/images/posts/<slug>.jpg" alt="...">
   <div class="post-content">
     <!-- the essay body — paragraphs, headings, blockquotes, etc. -->
   </div>
 </article>
+<nav class="post-nav">
+  <a class="post-nav-link post-nav-prev" href="...">
+    <span class="post-nav-label">Previous</span>
+    <span class="post-nav-title">Post title</span>
+  </a>
+  <a class="post-nav-link post-nav-next" href="...">
+    <span class="post-nav-label">Next</span>
+    <span class="post-nav-title">Post title</span>
+  </a>
+</nav>
 ```
 
-After the article: the newsletter card, then the footer.
+After the post nav: the newsletter card, then the footer.
+
+Key anatomy notes:
+- **Byline** includes `· N MIN READ` — reading time statically computed as words ÷ 200.
+- **Post hero** uses a `--breakout` clamp that lets the image bleed beyond the 800px text column. Posts do not use `.container--wide`; the breakout is handled purely in CSS on `.post-hero`.
+- **Post H1** uses `clamp(2.2rem, 5vw, 3.2rem)` — display-scale, confident at all viewport widths.
+- **Post nav** is absent on the oldest post (no Previous) and the newest post (no Next).
 
 The post body inside `<div class="post-content">` is hand-written HTML. Paragraphs are `<p>`, emphasis uses `<strong>` and `<em>` (not Markdown `**` or `*` — those were cleaned up in the May 2026 post-body fix), section headings are `<h2>` or `<h3>`, quotations are `<blockquote>`, tables are `<table>` (one essay, the Trump vs Harris debate analysis, uses a scorecard table).
 
@@ -145,15 +158,15 @@ The CSS for `.facet-chip` styles them as pill buttons with hover; `.is-current` 
 
 ## Hero images
 
-Every post has a hero image stored at `assets/images/posts/<slug>.jpg`. The image filename matches the post's URL slug exactly.
+Every post has a hero illustration stored at `assets/images/posts/<slug>.jpg`. The image filename matches the post's URL slug exactly.
 
 Image specs:
 
-- **Aspect ratio:** ~16:9 (typically 1600 × 900).
-- **JPEG quality:** ~80 (target ≤ 200 KB per image).
-- **Currently:** Picsum stand-ins seeded by slug. Topical Unsplash photography is on the [Roadmap](Roadmap).
+- **Aspect ratio:** ~16:9 (approximately 1600 × 900 from the generation pipeline).
+- **Style:** flat editorial illustration — terracotta/slate-blue/cream palette, paper-cut layered shapes, generated via Cloudflare Workers AI `flux-1-schnell`.
+- **Target file size:** ≤ 200 KB per image; the 16 shipped images range from 30 KB to 229 KB.
 
-The hero image displays at full content-width on the post page, immediately after the byline. The same image is used as the thumbnail on the homepage (CSS-scaled via `object-fit: cover` to 120 × 90).
+On the post page, the hero bleeds beyond the 800px text column via the `--breakout` clamp on `.post-hero`. On the homepage and category pages, the same image appears as the card illustration inside `.card-link`. See [Hero Illustrations](Hero-Photography) for the full pipeline and QC criteria.
 
 ## File depth and relative paths
 
@@ -194,6 +207,20 @@ The action URL is the live Buttondown endpoint. Don't change it.
 
 Copyright line only, hand-written per page. Centered. No links, no social icons. Intentionally minimal — the redesign brainstorm explicitly chose this.
 
+## New CSS components (June 2026 redesign)
+
+The following CSS component families were added in the June 2026 Quiet Magazine pass. Search for these class names in `assets/css/style.css` to find their definitions:
+
+| Component | Use |
+|---|---|
+| `.featured` / `.featured-link` | Homepage featured opener (full-width first post) |
+| `.card-grid` / `.card` / `.card-link` | 2-column illustrated card grid (homepage + category pages) |
+| `.container--wide` | 1080px container used by homepage and category pages |
+| `.post-nav` / `.post-nav-link` / `.post-nav-prev` / `.post-nav-next` / `.post-nav-label` / `.post-nav-title` | Prev/next footer navigation on single posts |
+| `.post-hero` breakout | `--breakout` clamp inside `.post-hero` that lets the hero image bleed beyond the 800px text column |
+
+The old `.post-list` / `.post-item` / `.post-thumb` / `.post-body` components were removed in the same pass.
+
 ## What's not in the site
 
 Things deliberately absent (some on the [Roadmap](Roadmap), some out of scope):
@@ -202,7 +229,7 @@ Things deliberately absent (some on the [Roadmap](Roadmap), some out of scope):
 - **No dark mode.** Single light palette.
 - **No tags beyond categories.** A second taxonomy was considered and rejected during the redesign brainstorm.
 - **No RSS feed.** Could be added; isn't urgent.
-- **No reading-time estimates.** A common blog feature but not necessary.
+- **No dynamically-computed reading times.** Reading times are statically written into the byline as `· N MIN READ` (words ÷ 200); there is no runtime calculation.
 - **No author bio block below each post.** The About page covers it.
 - **No search.** With 16 posts the archive is the search.
 

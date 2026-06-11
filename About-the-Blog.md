@@ -63,6 +63,6 @@ If you're maintaining the site:
 - **Don't rewrite the prose** unless explicitly asked. Vijay's voice is the product.
 - **Preserve smart quotes and em-dashes.** The post bodies use Unicode `'` `"` `—` etc. Auto-replacement to straight quotes is wrong.
 - **Categories are stable.** Don't introduce new ones without a deliberate brainstorm — the five-category taxonomy was chosen to balance specificity and coverage.
-- **Hero images can be improved.** The current heroes are Picsum stand-ins (see [Hero Photography](Hero-Photography)), and replacing them with curated Unsplash photography is on the roadmap.
+- **Hero illustrations are now a cohesive series.** All 16 posts have AI-generated editorial illustrations — flat terracotta/slate-blue/cream style — replacing the Picsum stand-ins from the May 2026 launch. See [Hero Illustrations](Hero-Photography).
 
 For the actual editing workflow, see [Adding a Post](Adding-a-Post).

@@ -199,3 +199,11 @@ Each is small. None block the site from working. They were deferred to keep the 
 If you're reading this in a year, the takeaway: the site you see today is **not** what GitHub's history would suggest from skimming commits. There was a deliberate design exercise, a documented set of decisions, and a disciplined execution that took ~2 days for the core work plus ~1 more day for polish.
 
 That documentation now lives in `docs/superpowers/specs/`, `docs/superpowers/plans/`, the `CHANGELOG`, the `ROADMAP`, and this Wiki. If you want to understand *why* anything is the way it is, those are the places to look — not the code, and not the git log alone.
+
+---
+
+## A note on what came next
+
+This redesign — the thumbnail list, the Manrope direction, the five-category structure — laid the foundation. On **2026-06-11**, a follow-on pass superseded some of it: the Quiet Magazine redesign replaced the thumbnail-list homepage with a featured opener + illustrated card grid, swapped all 16 Picsum stand-in heroes for a cohesive AI-generated illustration series, and added breakout heroes, reading times, and prev/next post navigation to single post pages.
+
+The May 2026 work is still the origin of the editorial direction. The June 2026 work refined it. The full story of that second pass is in **[The June 2026 Redesign](The-June-2026-Redesign)**.

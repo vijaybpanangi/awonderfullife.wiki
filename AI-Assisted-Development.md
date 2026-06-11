@@ -66,7 +66,7 @@ The repo's `CLAUDE.md` is intentionally written *for Claude*, not for humans —
 - What the project is (one paragraph).
 - Build, run, deploy mechanics (exact commands).
 - The architectural patterns that aren't obvious from the file structure.
-- Maintenance gotchas (like the three-places rule for adding a post).
+- Maintenance gotchas (like the four-plus-places rule for adding a post).
 - Project documentation conventions (where specs, plans, ROADMAP, CHANGELOG live).
 - The post-body cleanup history so future agents don't reintroduce raw markdown.
 - Deferred follow-ups.

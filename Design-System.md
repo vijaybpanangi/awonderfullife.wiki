@@ -21,17 +21,20 @@ Headlines use weight 700 with **tight negative tracking** (`letter-spacing: -0.0
 | Class | Font size | Weight | Letter-spacing | Line-height |
 |---|---|---|---|---|
 | `h1` (page heading) | `2.25rem` | 700 | `-0.025em` | `1.15` |
-| `.post-title` (homepage row) | `1.35rem` | 700 | `-0.02em` | `1.2` |
+| `.post-header h1` (post page) | `clamp(2.2rem, 5vw, 3.2rem)` | 700 | `-0.025em` | `1.1` |
+| `.post-title` (card/featured) | `1.35rem` | 700 | `-0.02em` | `1.2` |
 | `h2` | `1.5rem` | 700 | `-0.025em` | `1.15` |
 | `h3` | `1.25rem` | 700 | `-0.025em` | `1.15` |
-| Body `p` | `1rem` (base 16px) | 400 | normal | `1.7` |
-| `.post-content` body | `1.05rem` | 400 | normal | `1.8` |
+| Body `p` | `1.125rem` (18px eq) | 400 | normal | `1.7` |
+| `.post-content` body | `1.125rem` | 400 | normal | `1.8` |
 | `.kicker` (category label) | `0.7rem` | 500 | `0.15em`, uppercase | normal |
 | `.post-byline` | `0.75rem` | 500 | `0.1em`, uppercase | normal |
-| `.post-date` (homepage row) | `0.75rem` | 500 | `0.08em`, uppercase | normal |
+| `.post-date` (card/date) | `0.75rem` | 500 | `0.08em`, uppercase | normal |
 | `.archive-year` (heading) | `1.5rem` | 600 | `-0.02em` | normal |
 | `.archive-date` | `0.75rem` | 500 | `0.08em`, uppercase | normal |
 | `.facet-chip` | `0.85rem` | 500 | normal | normal |
+
+**June 2026 type scale changes:** Post `<h1>` was upgraded from a fixed `2.25rem` to `clamp(2.2rem, 5vw, 3.2rem)` — display-scale on large screens, readable on small ones. Body text was scaled from 17px (1.0625rem) to 18px equivalent (`1.125rem`) for improved long-form readability.
 
 The pattern: large headlines are confident and tight-tracked; small labels (kicker, byline, date, archive-date) are uppercase with letter-spacing and feel editorial; body is generous and readable.
 
@@ -71,6 +74,15 @@ The brainstorm offered three palette directions:
 Vijay picked the crisp/white direction. It pairs well with Manrope (clarity over warmth), reads well in long-form content, and feels closer to the editorial-magazine aesthetic Vijay named ("NYT/Atlantic feel" was the brainstorm phrase).
 
 The deep editorial blue (`#0a4a9a`) is darker than a typical link blue. Contrast with white: ~7.7:1 (AAA-compliant for normal text). It's used sparingly — only for clickable elements, the small uppercase kicker, the short editorial rule below post headers — so it lands as accent rather than decoration.
+
+### Cool UI vs. warm illustration
+
+The June 2026 redesign introduced a useful mental split:
+
+- **UI palette (cool):** `#0a4a9a` editorial blue for links, kickers, and interactive elements. Crisp, modern, functional.
+- **Illustration palette (warm):** terracotta, slate-blue, and cream — used exclusively within the generated hero illustrations. These warm tones live inside the images; they do not bleed into the UI.
+
+The two palettes coexist comfortably because they occupy separate visual planes. Don't carry terracotta into button colors or border rules; don't carry the UI blue into illustration prompts. The boundary between them is intentional.
 
 ## Container width
 
@@ -118,26 +130,28 @@ a.kicker:hover {
 
 Used above every post title (homepage rows, post pages). Wraps the category name as a link (`<a class="kicker">`).
 
-### Homepage post list
+### Homepage and category page layouts
 
-- **`.post-list`** — `<ul>` container, no list markers.
-- **`.post-item`** — `<li>` flex row, thumbnail + body, bottom border separator.
-- **`.post-thumb`** — 120 × 90 image on desktop, 90 × 68 on mobile. `object-fit: cover`.
-- **`.post-body`** — the text column inside a row.
-- **`.post-title`** — `<h2>` link.
+- **`.featured`** / **`.featured-link`** — homepage featured opener. The full-width first post: illustration at full width inside `.featured-link`, kicker and `.post-title` below.
+- **`.card-grid`** — 2-column illustrated grid used on the homepage (for the remaining 15 posts) and on all five category pages.
+- **`.card`** / **`.card-link`** — individual card in the grid. `.card-link` wraps the illustration `<img>`; kicker, `.post-title`, and `.post-excerpt` follow outside the link.
+- **`.container--wide`** — 1080px container used by the homepage and category pages for the featured + grid sections (wider than the standard 800px post container).
+- **`.post-title`** — `<h2>` link, used inside featured opener and cards.
 - **`.post-excerpt`** — short summary, secondary color.
-- **`.post-date`** — uppercase tracked date, smallest text.
+
+The old `.post-list`, `.post-item`, `.post-thumb`, and `.post-body` components were removed in the June 2026 redesign.
 
 ### Single post page
 
 - **`.post-header`** — `<header>` wrapping kicker, `<h1>`, byline.
-- **`.post-header h1`** — main post title, 2.25rem, tight.
-- **`.post-byline`** — `VIJAY PANANGIPALLY · DATE`, uppercase tracked.
-- **`.post-hero`** — full-width hero image, aspect ratio 16/9, `object-fit: cover`, 2px border-radius.
+- **`.post-header h1`** — main post title, `clamp(2.2rem, 5vw, 3.2rem)`, display-scale.
+- **`.post-byline`** — `VIJAY PANANGIPALLY · DATE · N MIN READ`, uppercase tracked.
+- **`.post-hero`** — full-width hero illustration, aspect ratio 16/9, `object-fit: cover`, 2px border-radius; the `--breakout` clamp lets it bleed beyond the 800px text column.
 - **`.post-hero-caption`** — optional caption below the hero (not used currently).
-- **`.post-content`** — the essay body, larger font (1.05rem) and looser line-height (1.8).
+- **`.post-content`** — the essay body, larger font (`1.125rem`) and looser line-height (1.8).
 - **`.post-content blockquote`** — quotations, left-bordered with `--color-accent`, italic, secondary color.
 - **`.post-content table`** — the Trump-vs-Harris scorecard table styles (added during 2026-05-28 cleanup). Tabular numerics, accent bottom border on headers.
+- **`.post-nav`** — prev/next footer navigation block; contains `.post-nav-link` anchors with `.post-nav-prev` / `.post-nav-next` modifiers, `.post-nav-label` (the "Previous" / "Next" label), and `.post-nav-title` (the neighboring post's title).
 
 ### Archive and category pages
 
@@ -158,7 +172,7 @@ Used above every post title (homepage rows, post pages). Wraps the category name
 ### About
 
 - **`.about-header`** — centered wrapper around portrait + name.
-- **`.about-photo`** — 150 × 150 round portrait, `object-fit: cover`.
+- **`.about-photo`** — 180 × 180 editorial square-framed portrait, `object-fit: cover`. (Changed from 150 × 150 round in the June 2026 redesign.)
 - **`.about-content`** — prose container, slightly larger font.
 
 ### Newsletter
@@ -199,7 +213,7 @@ Mobile changes:
 Preserved on every edit:
 
 - **`<html lang="en">`** on every page.
-- **`<img alt="">`** — currently restates the title; the [Roadmap](Roadmap) calls for simplifying to `alt=""` (decorative) or descriptive once curated photography lands.
+- **`<img alt="">`** — every hero illustration has a descriptive alt that describes what the illustration *shows*, not the post title. Alt text was rewritten as part of the June 2026 redesign.
 - **Focus states** via `:focus-visible` — 2px outline in `--color-accent` with 2px offset.
 - **`aria-label`** on the language switcher and nav (where applicable).
 - **`aria-current="page"`** on the active nav link.

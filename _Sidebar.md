@@ -18,6 +18,7 @@
 
 **History & future**
 - [The May 2026 Redesign](The-May-2026-Redesign)
+- [The June 2026 Redesign](The-June-2026-Redesign)
 - [Roadmap](Roadmap)
 
 **Process**

@@ -6,53 +6,28 @@ Items have no fixed timeline. They're surfaced so any future session — yours, 
 
 Priority order, highest visible value first:
 
-1. [Curate the hero photography](#1-curate-the-hero-photography)
+1. [India-and-Pakistan hero regeneration](#1-india-and-pakistan-hero-regeneration)
 2. [Email setup for the domain](#2-email-setup-for-the-domain)
 3. [www → apex canonical redirect](#3-www--apex-canonical-redirect)
-4. [Simplify thumbnail and hero alt attributes](#4-simplify-thumbnail-and-hero-alt-attributes)
-5. [Drop `.html` from internal links](#5-drop-html-from-internal-links)
+4. [Drop `.html` from internal links](#4-drop-html-from-internal-links)
 
 ---
 
-## 1. Curate the hero photography
+## 1. India-and-Pakistan hero regeneration
 
 ### Current state
 
-All 16 hero images in `assets/images/posts/<slug>.jpg` are **Picsum stand-ins** — deterministic, seeded by post slug. They render and the layout works, but they aren't topical to the posts. The user explicitly accepted them as placeholders during the May 2026 redesign while curated photography was deferred.
-
-### Why it matters
-
-This is the highest-visibility deferred item. Every post page opens with a hero image; that image sets tone. A Politics post on the 2024 election shouldn't open with a beach. A Reflection post on Ratan Tata shouldn't open with a forest. The Picsum stand-ins are presentable but they're miscommunicating.
+The `india-and-pakistan-twin-dreams-divided-bound-by-hope.jpg` illustration shipped in the June 2026 Quiet Magazine redesign and passed per-image QC. However, the gallery-pass cohesion review rated it the weakest of the 16 images for series cohesion. All other 15 heroes are solid.
 
 ### The plan
 
-For each of the 16 posts:
+1. Wait for the Cloudflare Workers AI free-tier daily quota to reset.
+2. Run `docs/superpowers/tools/gen-hero.sh india-and-pakistan-twin-dreams-divided-bound-by-hope "<refined subject prompt>" <new-seed>`. Try a prompt variation that emphasizes the flat editorial illustration style, terracotta/slate-blue/cream palette, and a symbolic geographic or unity motif. Include `no faces, no likeness, paper-cut layered shapes`.
+3. View the result; regenerate if needed.
+4. Overwrite `assets/images/posts/india-and-pakistan-twin-dreams-divided-bound-by-hope.jpg` and update the manifest row in `docs/superpowers/specs/2026-06-11-image-manifest.md`.
+5. Open a small touch-up PR against `main`.
 
-1. Search **Unsplash** for 2–3 candidates relevant to the post's title and theme. Suggested keywords per post live in [Hero Photography](Hero-Photography) and in [`docs/superpowers/plans/2026-05-27-website-redesign.md`](https://github.com/vijaybpanangi/awonderfullife/blob/main/docs/superpowers/plans/2026-05-27-website-redesign.md) (Task 7–11 section).
-2. Pick one image per post.
-3. Download via the Unsplash CDN with sizing params:
-   ```
-   https://images.unsplash.com/<PHOTO_ID>?w=1600&q=80&fm=jpg&fit=crop&auto=format
-   ```
-4. Save to `assets/images/posts/<slug>.jpg`, overwriting the Picsum stand-in.
-5. Commit per category batch (Reflection / Society / Politics / Technology / Travel) so commits stay scoped.
-6. While you're there: **simplify the `alt` text** to describe what the image *shows* rather than restating the post title. See item #4 below.
-
-### Risks / things to know
-
-- **Unsplash CDN URLs are stable** once you find a photo you like. But getting the photo ID requires visiting unsplash.com and inspecting the URL.
-- **Target file size ≤ 200 KB.** The `q=80` quality parameter gets you there most of the time; a few topical photos may run larger (~400 KB) — still acceptable.
-- **License is permissive.** Unsplash, Pexels, and Pixabay are safe. Avoid Getty/AP/Reuters (paywalled/syndicated) and unverified Google Image Search results.
-
-### Concrete subtasks
-
-Batch by category for clean commits:
-
-- [ ] Reflection (3 posts) — finding-stability, how-integrity-empathy, ratan-tata
-- [ ] Society (3 posts) — data-dilemma, india-and-pakistan, dream-big
-- [ ] Politics (5 posts) — uneasy-neighbors, fostering-unity-canada, 2024-election-results, leadership-contrasts, trump-vs-harris
-- [ ] Technology (2 posts) — siris-major-ai, apple-intelligence
-- [ ] Travel (3 posts) — whispers-of-wanderlust, ode-to-winter, wanderlust-diaries
+Small, scoped, one-image change.
 
 ---
 
@@ -158,37 +133,7 @@ The apex URL should continue returning 200 directly with no redirect.
 
 ---
 
-## 4. Simplify thumbnail and hero alt attributes
-
-### Current state
-
-Every `<img class="post-thumb">` on the homepage and every `<img class="post-hero">` inside a post page currently uses the post's **title** as its `alt` attribute. Code-review subagents flagged this repeatedly as a screen-reader redundancy — the linked `<h1>` or `<h2>` already announces the title.
-
-### Why it matters
-
-Screen reader users hear the title twice: once from the heading, once from the alt. It's not broken; it's inelegant.
-
-### The plan
-
-When the curated Unsplash photography lands (item #1 above), update each `alt` to one of:
-
-- **Decorative pattern:** `alt=""` for purely supportive imagery. Screen readers skip it.
-- **Descriptive pattern:** describe what the image *shows*, not what the post is about. Example: `alt="A wooden desk by a window, papers and a half-finished cup of coffee"` for a Reflection-category hero.
-
-Both are acceptable; the right choice depends on whether the image carries semantic information (descriptive) or is just visual support (decorative).
-
-### Risks / things to know
-
-- **SEO impact:** descriptive alt text helps image search. If you want the blog's hero images indexed (for visual search traffic), prefer descriptive over empty.
-- **Match the alt on both thumbnail and hero** for a given post.
-
-### Why this is deferred
-
-Doing this now (with Picsum stand-ins) means describing whatever Picsum returned, which is throwaway work. Naturally pairs with item #1.
-
----
-
-## 5. Drop `.html` from internal links
+## 4. Drop `.html` from internal links
 
 ### Current state
 
@@ -232,3 +177,22 @@ When something ships:
 2. Update this Wiki page to remove the shipped item (or to note "✅ shipped on YYYY-MM-DD").
 
 The Wiki is the *story*; the repo files are the *record*.
+
+---
+
+## Closed / shipped items
+
+These items were on the roadmap but have now shipped. Full details in [`CHANGELOG.md`](https://github.com/vijaybpanangi/awonderfullife/blob/main/CHANGELOG.md).
+
+- **Curate the hero photography** — shipped 2026-06-11 as part of the Quiet Magazine redesign. All 16 Picsum stand-ins replaced with a cohesive AI-generated editorial-illustration series. See [The June 2026 Redesign](The-June-2026-Redesign) and [Hero Illustrations](Hero-Photography).
+- **Simplify thumbnail and hero alt attributes** — shipped 2026-06-11 in the same PR. Every hero `alt` was rewritten to describe the illustration content rather than restating the post title.
+
+---
+
+## Accepted deviations from the 2026-06-11 spec
+
+Three items from the Quiet Magazine redesign spec were consciously dropped during implementation. They are not bugs — they are deliberate trade-offs:
+
+- **Manrope weight 800 never loaded.** The spec called for weight 800 for display headings; weight 700 rendered identically at the sizes used and the extra font-weight request was dropped. Revisitable if a heavier weight is ever needed.
+- **Page background stayed pure `#ffffff`.** The spec suggested a warm off-white background; pure white was preferred in practice once the full page was visible.
+- **Post body measure stays the 800px container (~75ch).** The spec targeted 68ch for optimal readability; the 800px container was kept for consistency with the May 2026 redesign. Revisitable as a CSS-only tweak.
