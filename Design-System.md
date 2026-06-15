@@ -92,6 +92,42 @@ The container has `1.5rem` horizontal padding so the effective content width ins
 
 Mobile (`@media max-width: 640px`) reduces the root font size slightly (`15px`), reducing all `rem`-based dimensions proportionally.
 
+## Liquid Glass
+
+In June 2026 the blog gained a thin layer of Apple-style **Liquid Glass** material — but deliberately *selectively*, in keeping with the "crispness over decoration" direction. The body and the homepage card grid stay crisp white; glass appears only where it earns its place as an editorial accent. (Shipped in `v2.4.0`; the header evolved into a floating capsule in `v2.6.0`.)
+
+### Where glass is used
+
+- **Floating capsule nav** — the masthead is the signature glass moment. As of `v2.6.0` it's a detached, centered, rounded-**pill** glass bar (`border-radius: var(--r-pill)`) that floats inset from the viewport edges (sticky at `top: 0.9rem`, capped to the content column, `width: calc(100% - 2rem)`) and blurs/brightens/saturates the post text and hero illustrations scrolling beneath it. It is scoped to **`header:not(.post-header)`** — see "Why the `:not()`" below.
+- **Frosted newsletter card** — the `.newsletter` block uses the same glass surface so it reads as a soft, lifted panel rather than a flat tinted box.
+- **Glassy facet chips** — the `.facet-chip` pills on the archive and category pages pick up the frosted surface (the current-page `.is-current` chip keeps its inverted solid treatment).
+
+Everything else — body copy, post heroes, the card grid — stays opaque crisp white. The glass is an accent, not the system.
+
+### Tokens
+
+Three tokens in `:root` (in `assets/css/style.css`) drive the material:
+
+| Token | Value | Role |
+|---|---|---|
+| `--glass-bg` | `rgba(255,255,255,0.6)` | ~60% white surface fill — translucent enough to frost, opaque enough to stay legible |
+| `--glass-blur` | `blur(18px) saturate(1.8) brightness(1.06)` | The `backdrop-filter` recipe: frost + brighten + saturate the content behind |
+| `--glass-rim` | inset specular bevel (bright top edge `rgba(255,255,255,0.9)`, faint bright base, inner 1px light ring) | The "edge of glass" highlight that sells the material |
+
+A **whisper of depth** sits behind it: `<body>` carries a barely-there accent-blue radial glow at the very top (`radial-gradient(... rgba(10,74,154,0.06) ...)`, `background-attachment: fixed`) so the frosted header has something to refract at rest. Everywhere else the body stays effectively white.
+
+### Why the `:not(.post-header)`
+
+Post pages use `<header class="post-header">` for the title block. A bare `header { … }` selector therefore also styled the post title — drawing a stray frosted panel behind the headline (the bug fixed in `v2.4.2`). All site-header glass rules (and their `@supports` fallback) are scoped to **`header:not(.post-header)`** so the glass applies only to the floating masthead and post titles render clean.
+
+### Fallback
+
+An `@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))` block near the top of the stylesheet makes the glass surfaces near-opaque where `backdrop-filter` is unsupported (header → `rgba(255,255,255,0.96)`, newsletter → `--color-bg-soft`, chips → solid white), so the surfaces never turn see-through.
+
+### The honest ceiling
+
+This is *inspired by* Apple's Liquid Glass, not a replica of it. True Liquid Glass edge-refraction — real-time lensing of content through the glass edge — needs GPU shaders (or experimental SVG filter trickery) and isn't replicable in pure CSS. What's here emulates the material via frost + brightness/saturation + a specular bevel, which is the honest pure-CSS ceiling and the right amount of restraint for a white editorial blog.
+
 ## Component vocabulary
 
 The CSS is organized in commented sections. Each section handles a clear component family. Below, the key components and what they're for:
