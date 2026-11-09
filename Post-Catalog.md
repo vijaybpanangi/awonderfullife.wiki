@@ -1,107 +1,80 @@
-# Post Catalog
+<sub>[Home](Home) › Business and product › Post catalogue</sub>
 
-A complete list of every essay on **A Wonderful Life** as of this Wiki's writing. Sixteen posts, organized newest-first. Each row links to the live post.
+# Post catalogue
 
-## 2026
+All eighteen essays on awonderfullife.ca, newest first, as their front matter stands on 2026-11-09. The slug is the file name in `src/content/posts/` and the public URL `/posts/<slug>`. Titles here are the current ones; most were retuned for search in v3.5.3 without changing the slug, so links and feed GUIDs never broke.
 
-| Date | Category | Title |
-|---|---|---|
-| Feb 18 | Reflection | [Finding Stability in Unfinished Work: A Guide to Endurance](https://awonderfullife.ca/posts/finding-stability-in-unfinished-work-a-guide-to-endurance.html) |
+> [!NOTE]
+> **At a glance:**
+> - 18 posts, from 2024-03-14 to 2026-07-16; 13 in 2024, 2 in 2025, 3 in 2026.
+> - 17 posts carry a frozen `guid` from the hand-built era; the newest post is the first without one.
+> - 9 posts use a "hero-titled" cover whose image carries the title.
+> - The newest post is always the featured opener on the home page.
 
-A reflection on the phrase *"working through it"* — the words we say at dining tables when someone asks how we are, and the quiet repetition those words carry. The essay turns the unfinished into a feature rather than a bug of adult life. Slug: `finding-stability-in-unfinished-work-a-guide-to-endurance`.
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Nunito, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"15px","primaryColor":"#FFFFFF","primaryTextColor":"#221F1E","primaryBorderColor":"#C9C2BE","lineColor":"#8A817C","clusterBkg":"#FAF8F6","clusterBorder":"#E4DEDA","edgeLabelBackground":"#FFFFFF","tertiaryColor":"#FAF8F6","cScale0":"#F3F1EF","cScaleLabel0":"#221F1E","cScaleInv0":"#8A817C","cScale1":"#FDE8EC","cScaleLabel1":"#7A0A20","cScaleInv1":"#E0193B","cScale2":"#E6F2FC","cScaleLabel2":"#123E66","cScaleInv2":"#2E7CC0","cScale3":"#FDF3DC","cScaleLabel3":"#5E4004","cScaleInv3":"#E39A0D","cScale4":"#F0EBFC","cScaleLabel4":"#3B2B70","cScaleInv4":"#7A5BD6","cScale5":"#E4F7EB","cScaleLabel5":"#0A4F25","cScaleInv5":"#18A04B","cScale6":"#F3F1EF","cScaleLabel6":"#221F1E","cScaleInv6":"#8A817C","cScale7":"#E6F2FC","cScaleLabel7":"#123E66","cScaleInv7":"#2E7CC0","cScale8":"#FDF3DC","cScaleLabel8":"#5E4004","cScaleInv8":"#E39A0D","cScale9":"#F0EBFC","cScaleLabel9":"#3B2B70","cScaleInv9":"#7A5BD6","cScale10":"#E4F7EB","cScaleLabel10":"#0A4F25","cScaleInv10":"#18A04B","cScale11":"#F3F1EF","cScaleLabel11":"#221F1E","cScaleInv11":"#8A817C","git0":"#F3F1EF","gitBranchLabel0":"#221F1E"}}}%%
+timeline
+  title Essays by publication date
+  section 2024
+    March : An Ode to Winter : Wanderlust Diaries : Whispers of Wanderlust
+    September : Leadership Contrasts : Trump vs. Harris
+    October : Integrity and Empathy : Ratan Tata : Dream Big : Apple Intelligence review
+    November : 2024 Election Results : Fostering Unity : Confronting Inequality : India and Pakistan
+  section 2025
+    March : Siri's Major AI Overhaul : Data Dilemma
+  section 2026
+    February : Finding Stability
+    July : Built With AI : The Wait Was Worth It
+```
+*Read left to right through time: the 2024 election autumn was the busiest stretch; 2026 brought the technology trilogy to a close.*
 
-## 2025
+## The posts
 
-| Date | Category | Title |
-|---|---|---|
-| Mar 04 | Society | [Data Dilemma: Starving for Truth in a Sea of Misinformation](https://awonderfullife.ca/posts/data-dilemma-starving-for-truth-in-a-sea-of-misinformation.html) |
-| Mar 03 | Technology | [Siri's Major AI Overhaul: Features of iOS 18.5 You Need to Know](https://awonderfullife.ca/posts/siris-major-ai-overhaul-features-of-ios-18-5-you-need-to-know.html) |
+| Date | Category | Title | Slug | Cover |
+|---|---|---|---|---|
+| **2026-07-16** | Technology | The Wait Was Worth It: iOS 27's Siri AI and the Two Years It Took to Arrive | `the-wait-was-worth-it-ios-27-siri-ai` | textless |
+| **2026-07-10** | Technology | Built With AI, Here to Stay: Why AI-Assisted Software Deserves a Fair Look | `built-with-ai-here-to-stay` | textless |
+| **2026-02-18** | Reflection | Finding Stability in Unfinished Work: How I Learned to Endure Uncertainty | `finding-stability-in-unfinished-work-a-guide-to-endurance` | textless |
+| **2025-03-04** | Society | Data Dilemma: Why Economic Data Feels So Far From Real Life | `data-dilemma-starving-for-truth-in-a-sea-of-misinformation` | textless |
+| **2025-03-03** | Technology | Siri's Major AI Overhaul: The Apple Intelligence Features Coming to iOS 18.5 | `siris-major-ai-overhaul-features-of-ios-18-5-you-need-to-know` | titled |
+| **2024-11-18** | Politics | Confronting Inequality: The Shared Failures of the U.S. and Canada | `the-united-states-and-canada-uneasy-neighbors-shared-failures` | textless |
+| **2024-11-18** | Society | India and Pakistan: The 1947 Partition, and Twin Dreams Still Bound by Hope | `india-and-pakistan-twin-dreams-divided-bound-by-hope` | textless |
+| **2024-11-07** | Politics | Fostering Unity in Canada: Pushing Back on Divisive Political Rhetoric | `fostering-unity-in-canada-combating-divisive-rhetoric` | textless |
+| **2024-11-06** | Politics | 2024 U.S. Election Results: What the Vote Was Really Asking For | `2024-election-results-a-call-for-change` | titled |
+| **2024-10-29** | Technology | How Apple's AI Enhances Everyday Life: An Apple Intelligence Review | `apple-intelligence-ai-for-us-everyday-users` | titled |
+| **2024-10-09** | Society | Dream Big: Making Quality Education Accessible for Every Child | `dream-big-transforming-education-for-every-child` | titled |
+| **2024-10-09** | Reflection | Ratan Tata: The Leadership Legacy of a Giant Who Wore His Greatness Lightly | `ratan-tata-the-giant-who-wore-his-greatness-lightly` | textless |
+| **2024-10-09** | Reflection | How Integrity and Empathy Define Us: The Small Choices That Build Character | `how-integrity-and-empathy-define-us` | titled |
+| **2024-09-11** | Politics | Trump vs. Harris: Policy, Strategy, and Leadership in the U.S. Presidential Debate | `trump-vs-harris-policy-strategy-and-leadership-in-u-s-presidential-debate` | textless |
+| **2024-09-11** | Politics | Leadership Contrasts in the U.S. Election: A Canadian's View on the Global Stakes | `leadership-contrasts-in-u-s-election-a-canadians-view-on-global-impact` | titled |
+| **2024-03-15** | Travel | Whispers of Wanderlust: An Electric-Car Road Trip Across Canada | `whispers-of-wanderlust-an-eco-friendly-journey-across-canada` | titled |
+| **2024-03-14** | Travel | Wanderlust Diaries: Travel Stories From Beyond Borders | `wanderlust-diaries-journeys-beyond-borders` | titled |
+| **2024-03-14** | Travel | An Ode to Winter: Finding Unexpected Beauty in a Toronto Winter | `an-ode-to-winter-discovering-unforeseen-charms-in-torontos-embrace` | titled |
 
-**Data Dilemma** opens with the personal observation that prices on a grocery receipt didn't match the headlines insisting the economy was strong — and pivots into the wider question of who controls the data narrative and how to read past it. Slug: `data-dilemma-starving-for-truth-in-a-sea-of-misinformation`.
+"Titled" means `heroTitled: true`: the cover image carries the kicker, title and byline, and the HTML header is hidden visually but kept in the page for search engines and screen readers.
 
-**Siri's Major AI Overhaul** walks through what Apple Intelligence brings to iOS 18.5 — contextual understanding, more natural conversation, tighter app integration, on-device privacy. Aimed at everyday users, not developers. Slug: `siris-major-ai-overhaul-features-of-ios-18-5-you-need-to-know`.
+## How the order is decided
 
-## 2024
+Posts sort by `date`, newest first. Same-day posts keep alphabetical order by slug, with one documented exception in `eleventy.config.js`: on 2024-11-18, "Confronting Inequality" comes before "India and Pakistan", matching the order the hand-built site used on six surfaces before the Eleventy move (`SAME_DAY_TIE_BREAK`).
 
-The cluster year. Thirteen posts across four months — September through March — driven partly by the U.S. election cycle and partly by a productive early-spring run of travel and reflection writing.
+> [!TIP]
+> Front-matter dates parse as UTC midnight. Every date filter reads UTC getters for that reason, so a post dated `2026-07-16` never shows as July 15 in the byline.
 
-### November 2024
+## The technology trilogy
 
-| Date | Category | Title |
-|---|---|---|
-| Nov 18 | Politics | [Confronting Inequality: The American and Canadian Experience](https://awonderfullife.ca/posts/the-united-states-and-canada-uneasy-neighbors-shared-failures.html) |
-| Nov 18 | Society | [India and Pakistan: Twin Dreams Divided, Bound by Hope](https://awonderfullife.ca/posts/india-and-pakistan-twin-dreams-divided-bound-by-hope.html) |
-| Nov 07 | Politics | [Fostering Unity in Canada: Combating Divisive Rhetoric](https://awonderfullife.ca/posts/fostering-unity-in-canada-combating-divisive-rhetoric.html) |
-| Nov 06 | Politics | [2024 Election Results: A Call for Change](https://awonderfullife.ca/posts/2024-election-results-a-call-for-change.html) |
+Three Technology essays form a deliberate arc: the October 2024 Apple Intelligence review, the March 2025 Siri preview, and the July 2026 iOS 27 essay that measures both against what finally shipped. The July 2026 post is also the first with inline figures inside the body, which added a small `.post-content img` style.
 
-**Confronting Inequality** reads the U.S. and Canada side-by-side — ambitions of prosperity shadowed by deep-rooted inequalities, systemic injustices, legacies of colonialism. Title note: the URL slug is `the-united-states-and-canada-uneasy-neighbors-shared-failures` but the displayed title was renamed during the May 2026 redesign. Slug stayed stable for SEO.
+## Related pages
+- [The five categories](The-Five-Categories): the taxonomy.
+- [Adding a post](Adding-a-Post): how to add a row to this table.
+- [Hero photography](Hero-Photography): the covers.
+- [Release history](Release-History): when each post and title change shipped.
 
-**India and Pakistan** marks 76 years since partition. Two nations, twin dreams, divergent paths, but bound by hope and the diaspora that remembers both. Personal-historical rather than political-current. Slug: `india-and-pakistan-twin-dreams-divided-bound-by-hope`.
+Last checked: 2026-11-09
 
-**Fostering Unity in Canada** is a call against the divisive rhetoric that's increasingly shaping Canadian discourse — written from inside, by someone who chose to make Canada home. Slug: `fostering-unity-in-canada-combating-divisive-rhetoric`.
+<details><summary>Sources in the repo</summary>
 
-**2024 Election Results: A Call for Change** is the first-take on the U.S. election outcome — what the result signals, what the appetite for change actually means across the political map. Slug: `2024-election-results-a-call-for-change`.
-
-### October 2024
-
-| Date | Category | Title |
-|---|---|---|
-| Oct 29 | Technology | [How Apple's AI Enhances Everyday Life: A Review](https://awonderfullife.ca/posts/apple-intelligence-ai-for-us-everyday-users.html) |
-| Oct 09 | Society | [Dream Big: Transforming Education for Every Child](https://awonderfullife.ca/posts/dream-big-transforming-education-for-every-child.html) |
-| Oct 09 | Reflection | [How Integrity and Empathy Define Us](https://awonderfullife.ca/posts/how-integrity-and-empathy-define-us.html) |
-| Oct 09 | Reflection | [Ratan Tata: The Giant Who Wore His Greatness Lightly](https://awonderfullife.ca/posts/ratan-tata-the-giant-who-wore-his-greatness-lightly.html) |
-
-**How Apple's AI Enhances Everyday Life: A Review** — companion piece to the later Siri overhaul essay. Reviews Apple Intelligence from the everyday-user angle: smarter notifications, richer writing tools, on-device privacy as a feature rather than a marketing line. Slug (stable from earlier): `apple-intelligence-ai-for-us-everyday-users`. Title vs slug mismatch was deliberately reconciled during the May 2026 cleanup — listings now use the post's actual H1.
-
-**Dream Big** is the education essay — a case for treating education as the highest-leverage investment any society can make, with examples of what's quietly working that policy debates often miss. Slug: `dream-big-transforming-education-for-every-child`.
-
-**How Integrity and Empathy Define Us** is short, dense, and reflective — on the quiet decisions that build character, and how small acts of empathy compound. Slug: `how-integrity-and-empathy-define-us`.
-
-**Ratan Tata: The Giant Who Wore His Greatness Lightly** is a tribute, published the day Ratan Tata passed. The essay leads with a Longfellow couplet (now rendered as a proper `<blockquote>` after the May 2026 post-body cleanup) and uses Tata's restraint as a frame for what leadership can mean when it isn't loud. Slug: `ratan-tata-the-giant-who-wore-his-greatness-lightly`.
-
-### September 2024
-
-| Date | Category | Title |
-|---|---|---|
-| Sep 11 | Politics | [Leadership Contrasts in U.S. Election: A Canadian's View on Global Impact](https://awonderfullife.ca/posts/leadership-contrasts-in-u-s-election-a-canadians-view-on-global-impact.html) |
-| Sep 11 | Politics | [Trump vs. Harris: Policy, Strategy, and Leadership in U.S. Presidential Debate](https://awonderfullife.ca/posts/trump-vs-harris-policy-strategy-and-leadership-in-u-s-presidential-debate.html) |
-
-**Leadership Contrasts** reads the U.S. election from a Canadian vantage point — not as a domestic contest but as a referendum on the global order. Slug: `leadership-contrasts-in-u-s-election-a-canadians-view-on-global-impact`.
-
-**Trump vs. Harris** is the long-form debate analysis. The essay carries a scorecard table comparing the two candidates across six categories (Policy, Politics & Strategy, Persona & Leadership, Dignity & Conduct, Compassion & Empathy, Closing Statements). The table was originally a WordPress-mangled run-on paragraph; the May 2026 post-body cleanup reconstructed it as a real `<table class="scorecard">` with category styling in the CSS. Slug: `trump-vs-harris-policy-strategy-and-leadership-in-u-s-presidential-debate`.
-
-### March 2024
-
-| Date | Category | Title |
-|---|---|---|
-| Mar 15 | Travel | [Whispers of Wanderlust: An Eco-Friendly Journey Across Canada](https://awonderfullife.ca/posts/whispers-of-wanderlust-an-eco-friendly-journey-across-canada.html) |
-| Mar 14 | Travel | [An Ode to Winter: Discovering Unforeseen Charms in Toronto's Embrace](https://awonderfullife.ca/posts/an-ode-to-winter-discovering-unforeseen-charms-in-torontos-embrace.html) |
-| Mar 14 | Travel | [Wanderlust Diaries: Journeys Beyond Borders](https://awonderfullife.ca/posts/wanderlust-diaries-journeys-beyond-borders.html) |
-
-The Travel cluster — three essays in two days, March 14–15, 2024. **Whispers of Wanderlust** is the slow-Canada piece: notes from a low-impact crossing, the small choices that add up, what travel asks of you when the planet is the destination too. Slug: `whispers-of-wanderlust-an-eco-friendly-journey-across-canada`.
-
-**An Ode to Winter** is the Toronto love letter — finding what's quietly worth loving in a season most people endure. The opening essay if you want to read the blog's voice at its most relaxed. Slug: `an-ode-to-winter-discovering-unforeseen-charms-in-torontos-embrace`.
-
-**Wanderlust Diaries** is the opening entry of a longer travel journal — what borders mean once you've crossed enough of them, the stories that show up after the photographs stop. Slug: `wanderlust-diaries-journeys-beyond-borders`.
-
----
-
-## Distribution at a glance
-
-| Category | Count | Years |
-|---|---:|---|
-| Reflection | 3 | 2024 (2), 2026 (1) |
-| Society | 3 | 2024 (2), 2025 (1) |
-| Politics | 5 | 2024 (5) |
-| Technology | 2 | 2024 (1), 2025 (1) |
-| Travel | 3 | 2024 (3) |
-| **Total** | **16** | — |
-
-## Notes on the catalog
-
-- **Slugs are stable.** The URL slug for each post matches the filename in `posts/<slug>.html`. Slugs were preserved during the May 2026 redesign even where the displayed title changed (the most notable example: the `apple-intelligence-ai-for-us-everyday-users` slug under the title "How Apple's AI Enhances Everyday Life: A Review").
-- **Dates are publication dates**, not last-modified dates. A post edited after publication keeps its original date.
-- **One post per slug, forever.** Don't reuse slugs even if a post is removed — old inbound links would point at the new content.
-- **Multiple posts can share a date** (see Sep 11, 2024 — two Politics posts; Oct 09, 2024 — three posts; Mar 14, 2024 — two Travel posts). The Archive page handles this gracefully; the homepage list orders them in the same sequence they were committed.
-
-For the canonical category-to-post-slug mapping (used by Claude when proposing changes), see the [implementation plan](https://github.com/vijaybpanangi/awonderfullife/blob/main/docs/superpowers/plans/2026-05-27-website-redesign.md) at `docs/superpowers/plans/2026-05-27-website-redesign.md`.
+- `src/content/posts/*.md` (front matter `title`, `date`, `category`, `guid`, `heroTitled`)
+- `eleventy.config.js` (`posts` collection and `SAME_DAY_TIE_BREAK`)
+- `CHANGELOG.md` (v3.5.3, v3.5.4)
+</details>

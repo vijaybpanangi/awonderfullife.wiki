@@ -1,199 +1,99 @@
-# Deployment
+<sub>[Home](Home) › Operations › Deployment and release</sub>
 
-The blog is hosted on **Cloudflare Workers with Static Assets**, connected to the `vijaybpanangi/awonderfullife` GitHub repo. Pushes to `main` trigger an automatic build and rollout. There is no separate staging environment in active use beyond Cloudflare's per-commit preview URLs.
+# Deployment and release
 
-This is intentionally different from sibling project [ezziclarity](https://github.com/vijaybpanangi/ezziclarity), which uses Cloudflare Pages. The choice for this blog was Workers because:
+How a change reaches production, and how it is recorded. Both Workers deploy from GitHub `main` through Cloudflare Workers Builds: the site on every push, the API on pushes that touch `api/`. There is no staging environment and no deploy workflow in GitHub. Every release then gets a semver tag on its merge commit, a `CHANGELOG.md` entry and a row in the README release table.
 
-- Cloudflare is positioning Workers as their unified compute+assets platform; Pages is in maintenance mode.
-- Workers gives infrastructure-as-code parity (the `wrangler.jsonc` lives in the repo, version-controlled).
-- Adding dynamic capabilities later (a comment system, an API endpoint, edge personalization) is zero-friction since you're already on the compute platform.
-- The `.assetsignore` file lets us cleanly exclude internal repo files (`.git/`, `docs/`, `README.md`, `CLAUDE.md`, `CHANGELOG.md`, `ROADMAP.md`) from the public deploy.
+> [!NOTE]
+> **At a glance:**
+> - Site: push to `main`, Workers Build runs `npm ci && npm run build`, uploads `_site/`; live in about 30 seconds.
+> - API: push to `main` touching `api/*`, Workers Build runs `npm ci` then `npx wrangler deploy` from `api/`; `cd api && npm run deploy` still works by hand.
+> - D1 migrations are never applied by a build; run them deliberately with Wrangler.
+> - Versioning: major for a redesign or structural shift, minor for a feature, patch for a fix, content or docs.
 
-## The auto-deploy flow
+## The path of a change
 
-1. You push commits to the `main` branch on GitHub.
-2. GitHub notifies Cloudflare via the integration that's set up on the project.
-3. Cloudflare spawns a build environment, clones the repo at the new commit.
-4. Wrangler (Cloudflare's CLI for Workers) reads `wrangler.jsonc`, identifies the static assets directory (the repo root), applies `.assetsignore` to filter what gets uploaded, and deploys the Worker.
-5. The new version goes live at `awonderfullife.ca`, `www.awonderfullife.ca`, and the per-deployment preview URL.
-
-Typical end-to-end time: **~25–30 seconds** from `git push` to live.
-
-## Wrangler configuration
-
-The `wrangler.jsonc` at the repo root tells Cloudflare how to deploy:
-
-```jsonc
-{
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "awonderfullife",
-  "compatibility_date": "2026-05-27",
-  "observability": {
-    "enabled": true
-  },
-  "assets": {
-    "directory": "."
-  },
-  "compatibility_flags": [
-    "nodejs_compat"
-  ]
-}
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Nunito, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"15px","primaryColor":"#FFFFFF","primaryTextColor":"#221F1E","primaryBorderColor":"#C9C2BE","lineColor":"#8A817C","clusterBkg":"#FAF8F6","clusterBorder":"#E4DEDA","edgeLabelBackground":"#FFFFFF","tertiaryColor":"#FAF8F6","cScale0":"#F3F1EF","cScaleLabel0":"#221F1E","cScaleInv0":"#8A817C","cScale1":"#FDE8EC","cScaleLabel1":"#7A0A20","cScaleInv1":"#E0193B","cScale2":"#E6F2FC","cScaleLabel2":"#123E66","cScaleInv2":"#2E7CC0","cScale3":"#FDF3DC","cScaleLabel3":"#5E4004","cScaleInv3":"#E39A0D","cScale4":"#F0EBFC","cScaleLabel4":"#3B2B70","cScaleInv4":"#7A5BD6","cScale5":"#E4F7EB","cScaleLabel5":"#0A4F25","cScaleInv5":"#18A04B","cScale6":"#F3F1EF","cScaleLabel6":"#221F1E","cScaleInv6":"#8A817C","cScale7":"#E6F2FC","cScaleLabel7":"#123E66","cScaleInv7":"#2E7CC0","cScale8":"#FDF3DC","cScaleLabel8":"#5E4004","cScaleInv8":"#E39A0D","cScale9":"#F0EBFC","cScaleLabel9":"#3B2B70","cScaleInv9":"#7A5BD6","cScale10":"#E4F7EB","cScaleLabel10":"#0A4F25","cScaleInv10":"#18A04B","cScale11":"#F3F1EF","cScaleLabel11":"#221F1E","cScaleInv11":"#8A817C","git0":"#F3F1EF","gitBranchLabel0":"#221F1E"}}}%%
+gitGraph
+  commit id: "main"
+  branch feature
+  checkout feature
+  commit id: "change"
+  commit id: "CHANGELOG, README row"
+  checkout main
+  merge feature id: "merge = deploy"
+  commit id: "tag vX.Y.Z" type: HIGHLIGHT
 ```
+*Read left to right: work happens on a branch, the merge to `main` triggers the Workers Builds, and the merge commit is tagged with the release number.*
 
-Field-by-field:
-
-- **`name: "awonderfullife"`** — the Worker name on Cloudflare. Must match the project name in the Cloudflare dashboard.
-- **`compatibility_date: "2026-05-27"`** — pins Cloudflare's Worker runtime to its behavior on that date. Future runtime updates won't change behavior unless you bump this date deliberately.
-- **`observability.enabled: true`** — turns on Cloudflare's request analytics for the Worker.
-- **`assets.directory: "."`** — tells the Worker to serve the entire repo as static assets. This is the "no compute, just serve files" mode.
-- **`compatibility_flags: ["nodejs_compat"]`** — harmless for a static-only site, useful if you ever add server-side Worker code (so Node.js APIs would work).
-
-The config was added by a Cloudflare auto-config PR in May 2026 (`PR #1`, merged into `main`). Before that, the deploy settings lived in the Cloudflare dashboard only.
-
-## The `.assetsignore` file
-
-`.assetsignore` uses gitignore-style syntax to tell Wrangler what NOT to upload to the public asset bundle. Current content:
-
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Nunito, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"15px","primaryColor":"#FFFFFF","primaryTextColor":"#221F1E","primaryBorderColor":"#C9C2BE","lineColor":"#8A817C","clusterBkg":"#FAF8F6","clusterBorder":"#E4DEDA","edgeLabelBackground":"#FFFFFF","tertiaryColor":"#FAF8F6"},"flowchart":{"curve":"basis","nodeSpacing":40,"rankSpacing":55}}}%%
+flowchart LR
+  M["🛠️ Merge to main"]:::infra --> Q{"Touches api/?"}:::ours
+  M --> SB["⚙️ Site Workers Build<br/>npm ci, npm run build"]:::infra
+  SB --> SL["✅ awonderfullife.ca<br/>new _site/"]:::good
+  Q -- "yes" --> AB["⚙️ API Workers Build<br/>npm ci, wrangler deploy"]:::infra --> AL["✅ api.awonderfullife.ca"]:::good
+  Q -- "no" --> NO["API unchanged"]:::infra
+  MG["Migration needed?"]:::ours -. "by hand,<br/>before or after" .-> D1[("🗄️ D1")]:::store
+classDef ours fill:#FDE8EC,stroke:#E0193B,stroke-width:1.5px,color:#7A0A20
+classDef community fill:#E6F2FC,stroke:#2E7CC0,stroke-width:1.5px,color:#123E66
+classDef official fill:#F0EBFC,stroke:#7A5BD6,stroke-width:1.5px,color:#3B2B70
+classDef user fill:#FDF3DC,stroke:#E39A0D,stroke-width:1.5px,color:#5E4004
+classDef good fill:#E4F7EB,stroke:#18A04B,stroke-width:1.5px,color:#0A4F25
+classDef infra fill:#F3F1EF,stroke:#8A817C,stroke-width:1.5px,color:#221F1E
+classDef store fill:#FFFFFF,stroke:#221F1E,stroke-width:2px,color:#221F1E
 ```
-.git
-.git/**
+*Read left to right: every merge rebuilds the site; only API changes redeploy the API; database migrations are a separate, manual step.*
 
-.wrangler
-.wrangler/**
-.dev.vars
-.dev.vars.*
-.env
-.env.*
+## Releasing, step by step
 
-.superpowers
-.superpowers/**
+1. Branch from `main`, make the change, run `npm run build` (and `cd api && npm test` for API changes).
+2. Add a `CHANGELOG.md` entry at the top, headed with the version, a title and the UTC merge time, in the same format as the entries already there.
+3. Add a row to the README "Release history" table: version, time, PR link, summary.
+4. Open a pull request and merge it.
+5. The `release-tag` workflow tags the merge commit with the version at the top of `CHANGELOG.md` and creates its GitHub Release. Nothing to do by hand.
+6. Watch the build in the Cloudflare dashboard and check the live site.
 
-.gitignore
-.assetsignore
-wrangler.jsonc
-README.md
-CLAUDE.md
-CHANGELOG.md
-ROADMAP.md
-docs
-docs/**
-```
+## Versioning rules
 
-The categories:
-
-- **Git internals** (`.git/`, `.gitignore`) — never expose. Without this, the deploy log was actually showing `.git/HEAD` and other git objects getting uploaded; anyone could have cloned the repo from the live URL.
-- **Wrangler internals** (`.wrangler/`, `.dev.vars*`) — local CLI cache and dev-mode secrets. Don't expose.
-- **Env files** (`.env*`) — defense in depth even though the repo doesn't have any.
-- **Brainstorming session artifacts** (`.superpowers/`) — Claude's visual-companion temp files, intentionally local.
-- **Repo metadata** (`wrangler.jsonc`, `README.md`, `CLAUDE.md`, `CHANGELOG.md`, `ROADMAP.md`) — these are GitHub-visible but shouldn't appear on the live site.
-- **Documentation** (`docs/`) — same; specs and plans are repo-internal.
-
-The `.assetsignore` itself is also in the list (recursive exclusion).
-
-### Why it matters
-
-Without `.assetsignore`, Wrangler would deploy literally everything in the repo, including the `.git/` directory. That means `https://awonderfullife.ca/.git/HEAD` would return a real git ref. From there, anyone can reconstruct the full git history and clone the entire repo — including any private notes or secrets that ever appeared in any commit.
-
-This was actually the case briefly during the May 2026 redesign work — `wrangler.jsonc` was added before `.assetsignore`, and the live site exposed `.git/` for a short window. The fix landed in commit `54b4b87` ("Add .assetsignore to stop serving .git and docs publicly").
-
-The lesson: **any time you add a Workers Static Assets project, check what's actually getting uploaded before considering the deploy "done."** Run `curl https://your-site/.git/HEAD` and confirm it returns 404, not 200.
-
-## Custom domains
-
-The Worker has **two Custom Domains** configured, both serving the same content:
-
-| Domain | Purpose | Status |
+| Bump | When | Examples |
 |---|---|---|
-| `awonderfullife.ca` | Apex / canonical | Active, SSL provisioned automatically |
-| `www.awonderfullife.ca` | www mirror | Active, serves identical content to apex |
+| **Major** | redesign, identity or structural shift | v2.0.0 Quiet Magazine; v3.0.0 Eleventy |
+| **Minor** | new feature or notable enhancement | v3.1.0 dark mode; v3.4.0 appreciate |
+| **Patch** | fix, content, docs | v3.5.2 portrait cache fix; v3.5.4 new post |
 
-Both were added via Cloudflare dashboard → `awonderfullife` Worker → Settings → Domains & Routes → Add → Custom Domain. The www variant required deleting a stale CNAME first (it was returning HTTP 522 due to a leftover record pointing nowhere) — story documented in [`CHANGELOG.md`](https://github.com/vijaybpanangi/awonderfullife/blob/main/CHANGELOG.md).
+Tags were back-filled to v1.0.0 on 2026-06-15 (v2.4.1). Since v3.7.0 (2026-11-09) the `release-tag` workflow creates each tag and GitHub Release on merge, and creates any tag listed in `docs/release-tags.tsv` that is missing (v3.6.0 was added that way).
 
-### Canonical URL — deferred
+## Deploy history in short
 
-Both apex and www serve byte-identical content. No 301 redirect from one to the other is in place yet. This is on the [Roadmap](Roadmap) as a Cloudflare Redirect Rule to add: match `Hostname equals www.awonderfullife.ca`, static target `https://awonderfullife.ca`, preserve path and query, status 301.
+| Period | Site deploy | API deploy |
+|---|---|---|
+| **2026-05-27 to 2026-07-10** | Workers Build, no build step, repo root as assets (with `.assetsignore`) | from 2026-06-13: `cd api && npm run deploy` by hand |
+| **2026-06-20 onward** | same | Workers Build on `api/*` changes |
+| **2026-07-10 onward (v3.0.0)** | Workers Build `npm ci && npm run build`, assets `./_site` | same |
 
-The fix takes ~30 seconds in the dashboard. Deferred because the impact is low for a small personal blog.
-
-## DNS
-
-DNS for `awonderfullife.ca` is managed by Cloudflare. The current records:
-
-| Name | Type | Content | Purpose |
-|---|---|---|---|
-| `awonderfullife.ca` | Worker | (awonderfullife) | Routes apex traffic to the Worker |
-| `www.awonderfullife.ca` | Worker | (awonderfullife) | Routes www traffic to the Worker |
-| `awonderfullife.ca` | TXT | `v=spf1 include:_spf.wpcloud.com ~all` | **Legacy** — leftover from WordPress.com era |
-| `_dmarc.awonderfullife.ca` | TXT | `v=DMARC1;p=none;` | **Legacy** — DMARC in monitor-only mode |
-
-The two Worker records are the live site routing. The two TXT records are email-related and slated for replacement during the iCloud+ Custom Email Domain migration (see [Roadmap](Roadmap)).
-
-## Build settings
-
-In the Cloudflare dashboard → `awonderfullife` Worker → Settings:
-
-- **Build command:** _(empty — no build step needed; Wrangler reads `wrangler.jsonc` directly)_
-- **Build output directory:** _(empty; the repo root is the assets root per `wrangler.jsonc`)_
-- **Environment variables:** None
-- **Compatibility date:** read from `wrangler.jsonc`
-
-If you ever need to debug a deploy, the Cloudflare dashboard's Build log shows every step.
-
-## Per-deployment preview URLs
-
-Every push to `main` produces a unique preview URL of the form `https://<commit-hash>.awonderfullife.workers.dev`. These persist for the lifetime of the Worker project. Useful for:
-
-- Verifying a change before propagating to the production custom domain.
-- Sharing a "preview of the next version" link without committing to a deploy.
-- Diff-checking against the previous version by opening both URLs side by side.
+> [!WARNING]
+> The v3.0.0 cut-over needed the site build command set in the dashboard **before** the merge, because the merge also moved the asset directory to `./_site`. Any future change to the build command or output folder must be made in the dashboard and in `wrangler.jsonc` together.
 
 ## Rolling back
 
-If a deploy goes wrong:
+- **Fastest:** Cloudflare dashboard, the Worker, **Deployments**, pick the last good one, **Rollback**. No rebuild.
+- **Cleanest:** `git revert` the bad merge and push; the Workers Build redeploys. Git and production stay in step.
+- **Database:** D1 has point-in-time recovery (Time Travel) in the dashboard and Wrangler; there are no down migrations in the repo.
 
-1. Cloudflare dashboard → `awonderfullife` → Deployments.
-2. Find the last good deployment.
-3. Click its menu → **Rollback to this deployment**.
+## Related pages
+- [Release history](Release-History): every release made this way.
+- [GitHub Actions](GitHub-Actions): why deploys are not in Actions.
+- [Cloudflare](Cloudflare): the Workers Build settings.
+- [Runbooks](Runbooks): migrations, rollbacks, secrets.
+- [Build pipeline](Build-Pipeline): what the site build does.
 
-Rollback is instant — Cloudflare points the production domain back at the older deployment without rebuilding.
+Last checked: 2026-11-09
 
-Alternatively, roll back via git (`git revert <bad-commit>` and push). Cleaner because git history stays consistent with what's deployed, but requires another ~30s build cycle.
+<details><summary>Sources in the repo</summary>
 
-## Monitoring
-
-Cloudflare Worker Observability is enabled (`observability.enabled: true` in `wrangler.jsonc`). The dashboard's Analytics tab shows:
-
-- Request count and bandwidth over time.
-- Status code breakdown (2xx, 3xx, 4xx, 5xx).
-- Top URLs by request count.
-- Geographic distribution.
-
-For a personal blog, this is more than enough. No external monitoring is set up.
-
-## Local preview
-
-Before pushing, preview locally:
-
-```bash
-cd /path/to/awonderfullife
-python3 -m http.server 8000
-```
-
-Then open <http://localhost:8000/>. Click through the homepage, all 16 posts, the archive, each category page, and the about page. Test the mobile breakpoint by resizing the browser narrow (~375px).
-
-The Python server doesn't enforce `.assetsignore`, so files like `.git/HEAD` are reachable in local preview — that's fine and expected. Only the Cloudflare deploy honors the exclusion list.
-
-## Comparison: Workers vs Pages
-
-For posterity, the trade-offs that led to choosing Workers for this blog:
-
-| Aspect | Workers (this blog) | Pages (sibling site) |
-|---|---|---|
-| Config in repo | ✅ `wrangler.jsonc` | ❌ Dashboard-only |
-| Asset filtering | ✅ `.assetsignore` | ❌ No exclusion mechanism |
-| Mental model | "Compute platform that also serves static" | "Static site host with optional CI build" |
-| Future dynamic features | Zero friction (same platform) | Requires Pages Functions (separate concept) |
-| Cloudflare's strategic direction | Active investment | Maintenance mode |
-| Setup friction | Slightly higher (wrangler config) | Lower (click-through UI) |
-
-For a static-only personal blog, either works. For a site that might one day grow features (comments, a contact form handler, a subscriber-only post tier), Workers is the future-proof choice.
+- `wrangler.jsonc`, `api/wrangler.jsonc`, `package.json`, `api/package.json`
+- `CLAUDE.md` (Build, run, deploy; Releases and versioning), `README.md`, `CHANGELOG.md` (v2.4.1, v3.0.0), `ROADMAP.md`
+- `git tag`
+</details>

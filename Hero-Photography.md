@@ -1,93 +1,73 @@
-# Hero Illustrations
+<sub>[Home](Home) › Business and product › Hero photography</sub>
 
-Every post on the blog has a hero image displayed at full content width immediately after the byline — bleeding beyond the 800px text column thanks to the `--breakout` clamp on `.post-hero`. The same image appears as the post's card illustration on the homepage and category pages. This page documents the current system, the generation pipeline, and QC criteria.
+# Hero photography
 
-## Current state: AI-generated editorial illustrations
+Every post opens with a hero image, and the same image is its card, its social preview and its `BlogPosting` image. The series has had three lives: deterministic stock stand-ins at launch (May 2026), a flat editorial illustration series generated with Cloudflare Workers AI (June 11), and the current photoreal series made with an image generator and optimised by hand (June 15 to 16, then each new post). This page describes the current standard and the tools.
 
-As of the June 2026 Quiet Magazine redesign (2026-06-11), all 16 post heroes are **AI-generated editorial illustrations** produced via Cloudflare Workers AI (`flux-1-schnell`, free tier).
+> [!NOTE]
+> **At a glance:**
+> - 18 heroes in `assets/images/posts/`, all 1536 x 1024 (3:2) progressive JPEGs, plus 640px thumbnails in `thumbs/`.
+> - 9 are "composed" covers with the title baked in (`heroTitled: true`); 9 are textless.
+> - Every alt text describes the scene, avoids restating the title and contains no em dash.
+> - Hero images are cached for a year as immutable, so a replaced image needs a new file name.
 
-Style brief:
-
-- **Medium:** flat editorial illustration — paper-cut layered shapes, no photography, no 3D rendering, no realistic shading.
-- **Palette:** terracotta, slate-blue, cream — consistent across all 16 images.
-- **People-posts rule:** for posts about real individuals (Ratan Tata, Trump vs Harris, India & Pakistan), the brief requires **symbolic no-likeness scenes** — objects, symbols, and settings that evoke the subject without depicting any person's face or likeness. Examples: the Ratan Tata hero shows the Gateway of India with empty paper boats; Trump vs Harris uses two vintage microphones on a split terracotta/slate-blue background.
-
-The full manifest — slug, seed, prompt, alt text, file size for all 16 images — lives at `docs/superpowers/specs/2026-06-11-image-manifest.md` in the repo.
-
-## The generation pipeline
-
-A shell script at `docs/superpowers/tools/gen-hero.sh` drives generation:
-
-```bash
-docs/superpowers/tools/gen-hero.sh <slug> "<subject prompt>" <seed>
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Nunito, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"15px","primaryColor":"#FFFFFF","primaryTextColor":"#221F1E","primaryBorderColor":"#C9C2BE","lineColor":"#8A817C","clusterBkg":"#FAF8F6","clusterBorder":"#E4DEDA","edgeLabelBackground":"#FFFFFF","tertiaryColor":"#FAF8F6","cScale0":"#F3F1EF","cScaleLabel0":"#221F1E","cScaleInv0":"#8A817C","cScale1":"#FDE8EC","cScaleLabel1":"#7A0A20","cScaleInv1":"#E0193B","cScale2":"#E6F2FC","cScaleLabel2":"#123E66","cScaleInv2":"#2E7CC0","cScale3":"#FDF3DC","cScaleLabel3":"#5E4004","cScaleInv3":"#E39A0D","cScale4":"#F0EBFC","cScaleLabel4":"#3B2B70","cScaleInv4":"#7A5BD6","cScale5":"#E4F7EB","cScaleLabel5":"#0A4F25","cScaleInv5":"#18A04B","cScale6":"#F3F1EF","cScaleLabel6":"#221F1E","cScaleInv6":"#8A817C","cScale7":"#E6F2FC","cScaleLabel7":"#123E66","cScaleInv7":"#2E7CC0","cScale8":"#FDF3DC","cScaleLabel8":"#5E4004","cScaleInv8":"#E39A0D","cScale9":"#F0EBFC","cScaleLabel9":"#3B2B70","cScaleInv9":"#7A5BD6","cScale10":"#E4F7EB","cScaleLabel10":"#0A4F25","cScaleInv10":"#18A04B","cScale11":"#F3F1EF","cScaleLabel11":"#221F1E","cScaleInv11":"#8A817C","git0":"#F3F1EF","gitBranchLabel0":"#221F1E"}}}%%
+timeline
+  title Three generations of hero images
+  2026-05-27 : Stand-in stock images : seeded by slug, not topical
+  2026-06-11 : v2.0.0 flat editorial illustrations : terracotta, slate blue, cream : Workers AI via gen-hero.sh
+  2026-06-15 to 16 : v2.12.1 and v2.14.0 photoreal series : 9 composed covers, 7 textless
+  2026-07 : Built With AI and The Wait Was Worth It join : first inline figures in a post body
 ```
+*Read top to bottom: each generation replaced the whole series so the site always looks like one set.*
 
-It calls the Workers AI REST API (`flux-1-schnell` model), saves the result to `assets/images/posts/<slug>.jpg`, and prints the file size.
+<p align="center"><img src="images/site-category.webp" width="860" alt="The Technology category page: the Browse the archive heading and facet chips with Technology selected, then two large rounded photo cards, a glowing phone on a desk by a lake at sunrise, and a desk of papers dissolving into a glowing path toward a maple leaf, each with its title, excerpt, date and reading time."></p>
+<p align="center"><sub><em>Two current heroes on the Technology page: both photoreal, 3:2, with rounded corners.</em></sub></p>
 
-**Credentials** (never committed to the repo):
+## The standard
 
-- `$HOME/.cloudflare_ai_token` — Cloudflare AI API token
-- `$HOME/.cloudflare_ai_account` — Cloudflare account ID
+| Item | Standard |
+|---|---|
+| **Size** | 1536 x 1024 (3:2); the card and hero CSS also use 3:2 since v2.15.0 |
+| **Format** | progressive JPEG, quality around 80, typically 137 to 405 KB |
+| **Name** | `assets/images/posts/<slug>.jpg`; inline figures `<slug>-1.jpg`, `-2.jpg` |
+| **Thumbnail** | `assets/images/posts/thumbs/<slug>.jpg`, 640px wide, used by the home card `srcset` |
+| **Composed or textless** | composed covers carry kicker, title and byline in the art and set `heroTitled: true` |
+| **Alt** | `heroAlt` describes the scene; no title, no em dash |
+| **People** | symbolic scenes rather than real likenesses where possible |
+| **Record** | one row per hero in `docs/superpowers/specs/2026-06-11-image-manifest.md` |
 
-If these files are absent, the script will fail immediately. To verify credentials are in place before a generation run:
+## Tools
 
-```bash
-test -f "$HOME/.cloudflare_ai_token" && echo "token present" || echo "MISSING"
-test -f "$HOME/.cloudflare_ai_account" && echo "account present" || echo "MISSING"
-```
+- **`docs/superpowers/tools/gen-hero.sh <slug> "<subject>" <seed>`** calls the Cloudflare Workers AI image endpoint with a fixed flat-editorial style prompt and saves `assets/images/posts/<slug>.jpg` (1600 x 896, Pillow re-encode). It reads the API token and account id from `$HOME/.cloudflare_ai_token` and `$HOME/.cloudflare_ai_account`, never from the repo. It made the June 11 series; the current photoreal series was produced outside the repo and dropped into `assets/staging-images/` (gitignored, never copied to `_site/`) before optimising.
+- **Thumbnails** are a resize of the hero to 640px wide (no script in the repo; any image tool works).
 
-## QC criteria
+> [!IMPORTANT]
+> `_headers` serves `/assets/images/*` with `Cache-Control: public, max-age=31536000, immutable`. Overwriting an image under the same name leaves visitors and the Cloudflare edge on the old one for up to a year. Give a replaced image a new file name and update its references; that is why the portrait is `vijay-v2.jpg` (v3.5.2).
 
-Every generated image should be individually viewed before being accepted. Reject and regenerate if any of the following:
+## Social images
 
-- **Style fail:** the image looks photorealistic, has 3D shading, or contains blurry bokeh effects. The flat editorial illustration style must be unmistakable.
-- **Palette fail:** dominant colors are not terracotta, slate-blue, and/or cream. A single rogue green or purple background breaks series cohesion.
-- **Likeness fail (people-posts only):** any recognizable face or portrait for a post about a real individual. Use symbolic scenes instead.
-- **Text in the image:** any legible text, sign, lettering, or label — `flux-1-schnell` is notorious for inventing garbled text. Include explicit `no text` and `no lettering` language in the prompt to suppress this.
-- **Weak cohesion:** the image is technically acceptable individually, but when viewed next to the other 15 heroes it reads as an outlier in mood, composition, or palette.
+| Page | `og:image` |
+|---|---|
+| **Posts** | the post's hero |
+| **About, Namaz pages** | the author portrait `assets/images/vijay-v2.jpg` (all `seoType: about`) |
+| **Home, archive, categories** | `assets/images/og-default.jpg` |
 
-After individual QC passes, run a gallery-level review — view all 16 images side-by-side and rate each for cohesion. Any image rated weakest is a candidate for a follow-up regen.
+Width and height are measured from the JPEG at build time by the `imageDims` filter, so every page reports real dimensions.
 
-## Adding a hero for a new post
+## Related pages
+- [Adding a post](Adding-a-Post): where a hero fits in the workflow.
+- [Design system](Design-System): how heroes and cards are styled.
+- [The June 2026 redesign](The-June-2026-Redesign): the illustration series in depth.
+- [SEO and discoverability](SEO-and-Discoverability): social cards.
 
-1. **Compose a subject prompt.** Describe a scene that evokes the post's theme without being literal. Think: what single image captures the *feeling* of the essay? Use flat-illustration language: `flat editorial illustration, paper-cut layered shapes, terracotta and slate-blue and cream palette, no text, no faces, no 3D shading`.
-2. **Pick a seed.** Any positive integer. The seed locks the random noise; if you need to regen with a tweaked prompt, reuse the same seed for easier comparison.
-3. **Run the script:**
-   ```bash
-   docs/superpowers/tools/gen-hero.sh <slug> "<subject prompt>" <seed>
-   ```
-4. **View the result.** Open `assets/images/posts/<slug>.jpg` and assess against the QC criteria above. Regenerate with a refined prompt or different seed if needed.
-5. **Write the `alt` attribute.** Describe what the illustration *shows* — not what the post is about. Example: `alt="A lone cyclist in a teal jacket rides away down a misty two-lane highway flanked by towering pine trees."` Do not restate the post title.
-6. **Add a manifest row.** In `docs/superpowers/specs/2026-06-11-image-manifest.md`, record slug, seed, final prompt, alt text, and file size.
+Last checked: 2026-11-09
 
-## Image specifications
+<details><summary>Sources in the repo</summary>
 
-### Aspect ratio
-
-**16:9** is the target. Heroes render at full content width with `object-fit: cover` and `aspect-ratio: 16/9` in CSS. The `flux-1-schnell` model defaults to approximately 16:9 — no special params needed.
-
-### File format and size
-
-**JPEG.** The script saves output directly as `.jpg`. Target size: **≤ 200 KB**. The existing 16 illustrations range from 30 KB to 229 KB; the largest (the Toronto-winter scene) is 229 KB, which is acceptable given its detail density.
-
-### Filename
-
-Must match the post slug exactly:
-
-```
-assets/images/posts/<slug>.jpg
-```
-
-## Author portrait
-
-`assets/images/vijay.jpg` — Vijay's portrait, used on the About page as an editorial 180×180px square frame. Do not modify this file as part of any hero illustration work.
-
----
-
-## History: the Picsum era
-
-Before the June 2026 redesign, all 16 hero images were **Picsum (lorem-picsum.io) placeholder images** — sourced during the May 2026 redesign as deterministic stand-ins while curated photography was deferred. The URL pattern was `https://picsum.photos/seed/<slug>/1600/900.jpg`; the seed guaranteed the same image every time. Picsum returned visually pleasant landscape photos, but they were random — not topical. A post about Ratan Tata might show a sunset; a post about the 2024 election might show a flower.
-
-During the May 2026 brainstorm, three imagery options were weighed: editorial photography, custom illustrations, and typographic-only heroes. Vijay chose editorial photography; the actual curation was deferred and Picsum used in the interim. When the June 2026 redesign revisited the question, AI-generated editorial illustration was the option that could be produced quickly, at scale, with a consistent house style — and it turned out to produce a more distinctive result than curated stock photography would have.
-
-The migration plan for Unsplash photography that was documented here previously is superseded. The [Roadmap](Roadmap) no longer carries "Curate hero photography" as an open item.
+- `assets/images/posts/`, `assets/images/posts/thumbs/`
+- `docs/superpowers/tools/gen-hero.sh`, `docs/superpowers/specs/2026-06-11-image-manifest.md`
+- `_headers`, `src/_includes/head-seo.njk`, `eleventy/filters.mjs` (`imageDims`)
+- `CHANGELOG.md` (v2.0.0, v2.12.1, v2.14.0, v2.17.4, v3.5.2, v3.5.4)
+</details>

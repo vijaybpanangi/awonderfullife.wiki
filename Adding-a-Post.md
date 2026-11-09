@@ -1,240 +1,128 @@
-# Adding a Post
+<sub>[Home](Home) › Business and product › Adding a post</sub>
 
-There is no CMS for this blog. New posts are added by editing HTML files directly and pushing to `main`. Cloudflare Workers auto-deploys the new version.
+# Adding a post
 
-This page is the complete recipe for adding a post end-to-end.
+Since the Eleventy move in v3.0.0, a new essay is one Markdown file. The home page card or featured opener, the archive row, the category page, prev and next links on both neighbours, related posts, the RSS feed, the sitemap, the search index and every SEO tag are generated from that file. This page is the step-by-step, plus the two small extras (hero image and thumbnail) that still need hands.
 
-## The big picture
+> [!NOTE]
+> **At a glance:**
+> - Create `src/content/posts/<slug>.md`, add a hero at `assets/images/posts/<slug>.jpg` and a 640px thumbnail in `thumbs/`, then build.
+> - Never set `guid` on a new post; never rename an existing slug.
+> - Merging to `main` deploys it; the newest post becomes the featured opener automatically.
+> - Add a CHANGELOG entry, a README row and a tag, as for any release.
 
-A new post lives in **four** places, plus several additional steps:
-
-1. `posts/<slug>.html` — the post itself.
-2. `index.html` — add as a new card in the illustrated card grid (and update the featured opener if this is the most recent post).
-3. `archive.html` — entry in the right year section.
-4. `categories/<category>.html` — add a card to that category's grid.
-
-**Additional steps for every new post:**
-
-- **Update neighboring posts' prev/next nav.** The post that was previously the newest gets a "next" link added; the post immediately before the new one gets a "previous" update. Check both `<nav class="post-nav">` blocks.
-- **Generate a hero illustration** via `gen-hero.sh`.
-- **Add a manifest row** in `docs/superpowers/specs/2026-06-11-image-manifest.md`.
-
-Forgetting any of these creates an inconsistency (the post exists but isn't surfaced anywhere, or surfaces only in some places). The blog deliberately accepted this maintenance cost in exchange for zero build dependencies.
-
-## Step-by-step
-
-### Step 1 — Pick a slug
-
-The slug is the URL-friendly version of the title. Convention: **lowercase, words separated by hyphens, no apostrophes, no punctuation**. Truncate long titles sensibly.
-
-Examples:
-
-| Title | Slug |
-|---|---|
-| Finding Stability in Unfinished Work: A Guide to Endurance | `finding-stability-in-unfinished-work-a-guide-to-endurance` |
-| 2024 Election Results: A Call for Change | `2024-election-results-a-call-for-change` |
-| Apple's AI Enhances Everyday Life | `apple-intelligence-ai-for-us-everyday-users` (legacy mismatch — slug doesn't have to match title verbatim) |
-
-Slug stability matters more than aesthetic perfection — once a post is published, the slug becomes a permanent URL. If the title changes later, the slug stays.
-
-### Step 2 — Pick a category
-
-Five options: **Reflection, Society, Politics, Technology, Travel**. Each post gets exactly one. See [The Five Categories](The-Five-Categories) for how to pick.
-
-### Step 3 — Generate the hero illustration
-
-Every post uses an AI-generated editorial illustration produced via Cloudflare Workers AI (`flux-1-schnell`):
-
-```bash
-docs/superpowers/tools/gen-hero.sh <slug> "<subject prompt>" <seed>
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Nunito, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"15px","primaryColor":"#FFFFFF","primaryTextColor":"#221F1E","primaryBorderColor":"#C9C2BE","lineColor":"#8A817C","clusterBkg":"#FAF8F6","clusterBorder":"#E4DEDA","edgeLabelBackground":"#FFFFFF","tertiaryColor":"#FAF8F6"},"flowchart":{"curve":"basis","nodeSpacing":40,"rankSpacing":55}}}%%
+flowchart TB
+  A["📄 src/content/posts/<br/>slug.md"]:::ours
+  B["Hero image<br/>assets/images/posts/slug.jpg"]:::ours
+  T["640px thumbnail<br/>posts/thumbs/slug.jpg"]:::ours
+  C["Manifest row<br/>image-manifest.md"]:::ours
+  D["⚙️ npm run build<br/>check locally"]:::ours
+  E["🛠️ Pull request<br/>CHANGELOG, README, tag"]:::infra
+  F["✅ Live after the<br/>Workers Build"]:::good
+  A --> D
+  B --> D
+  T --> D
+  C --> E
+  D --> E --> F
+classDef ours fill:#FDE8EC,stroke:#E0193B,stroke-width:1.5px,color:#7A0A20
+classDef community fill:#E6F2FC,stroke:#2E7CC0,stroke-width:1.5px,color:#123E66
+classDef official fill:#F0EBFC,stroke:#7A5BD6,stroke-width:1.5px,color:#3B2B70
+classDef user fill:#FDF3DC,stroke:#E39A0D,stroke-width:1.5px,color:#5E4004
+classDef good fill:#E4F7EB,stroke:#18A04B,stroke-width:1.5px,color:#0A4F25
+classDef infra fill:#F3F1EF,stroke:#8A817C,stroke-width:1.5px,color:#221F1E
+classDef store fill:#FFFFFF,stroke:#221F1E,stroke-width:2px,color:#221F1E
 ```
+*Read top to bottom: three files go in, one build checks them, one merge publishes them.*
 
-- **Subject prompt:** describe a flat editorial scene that evokes the post's theme. Always append: `flat editorial illustration, paper-cut layered shapes, terracotta and slate-blue and cream palette, no text, no faces, no 3D shading` (adjust `no faces` to `no likeness` for people-posts about real individuals).
-- **Seed:** any positive integer. Reuse it if you regenerate with a tweaked prompt.
-- **Credentials** needed: `$HOME/.cloudflare_ai_token` and `$HOME/.cloudflare_ai_account`. Never commit these.
-- **QC:** view the result and regenerate if the style, palette, or cohesion is wrong.
-- **Alt text:** write a description of what the illustration *shows*, not what the post is about.
+## Step by step
 
-See [Hero Illustrations](Hero-Photography) for the full pipeline and QC criteria.
+### 1. Pick a slug
 
-### Step 4 — Create `posts/<slug>.html`
+Lowercase words joined by hyphens, a-z, 0-9 and `-` only (the API rejects anything else: `^[a-z0-9-]{1,120}$`, so comments and appreciations would silently not work). The slug becomes `/posts/<slug>` forever.
 
-Easiest method: **copy an existing post in the same category** as a template.
-
-```bash
-cp posts/how-integrity-and-empathy-define-us.html posts/<new-slug>.html
-```
-
-Then edit the new file:
-
-1. Update `<title>` to match your post title (suffix `- A Wonderful Life`).
-2. Update `<meta name="description">` to a brief summary.
-3. Update the kicker `<a class="kicker">` — change category name and `href` if different from the template.
-4. Update `<h1>` to the post title.
-5. Update `<p class="post-byline">` to `VIJAY PANANGIPALLY · MONTH DD, YYYY · N MIN READ` (uppercase, full month name, two-digit day; compute N as total word count ÷ 200, rounded).
-6. Update `<img class="post-hero">` `src` to the new image path and `alt` to a description.
-7. Replace the `<div class="post-content">` contents with your essay. Use:
-   - `<p>` for paragraphs.
-   - `<strong>` for bold (NOT `**markdown**`).
-   - `<em>` for italic (NOT `*markdown*`).
-   - `<h2>` and `<h3>` for section headings.
-   - `<blockquote><p>...</p></blockquote>` for pull quotes.
-   - `<a href="...">` for links.
-
-The post body should be valid HTML. No raw markdown markers — the May 2026 cleanup removed all of them from existing posts and the cleanup is supposed to stick.
-
-### Step 5 — Add to `index.html` (homepage)
-
-Open `index.html`. The homepage has two sections:
-
-**If this is the most recent post:** replace or update the `.featured` block at the top to point at the new post. The featured post that was displaced drops into the card grid as a new first card.
-
-**Add to the card grid:** inside the `.card-grid`, add a new `.card` as the **first** card (newest first, or second if the new post is the featured one):
-
-```html
-<div class="card">
-  <a class="card-link" href="posts/<new-slug>.html">
-    <img src="assets/images/posts/<new-slug>.jpg" alt="<illustration description>">
-  </a>
-  <a class="kicker" href="categories/<category>.html">Category</a>
-  <h2 class="post-title"><a href="posts/<new-slug>.html">Post Title</a></h2>
-  <p class="post-excerpt">A 2-3 sentence summary that distills the essay. Same voice as the post itself.</p>
-</div>
-```
-
-Notes:
-- Path to illustration: `assets/images/posts/<slug>.jpg` (no `../`).
-- Path to category page: `categories/<category>.html`.
-- Path to post: `posts/<slug>.html`.
-
-### Step 6 — Add to `archive.html`
-
-Open `archive.html`. Find the right `<h1 class="archive-year" id="yearYYYY">YYYY</h1>` section. Add a new `<li class="archive-item">` at the top of the `<ul class="archive-list">` (newest first within the year):
-
-```html
-<li class="archive-item">
-  <span class="archive-title"><a href="posts/<new-slug>.html">Post Title</a></span>
-  <span class="archive-date">Month DD, YYYY</span>
-</li>
-```
-
-If you're adding a post in a new year (e.g., the first 2027 post), create a new `<h1 class="archive-year" id="year2027">2027</h1>` section at the top above the existing year sections, with its own `<ul class="archive-list">` containing the new post.
-
-When adding a new year, also update the period chips at the top:
-
-```html
-<a class="facet-chip" href="#year2027">2027</a>
-```
-
-Add it as the first chip (newest first) in the Period facet row.
-
-### Step 7 — Add to `categories/<category>.html`
-
-Open the relevant category page (e.g., `categories/reflection.html`). Category pages use the same `.card-grid` / `.card` / `.card-link` structure as the homepage. Find the right `<h1 class="archive-year">` section and add a new `.card` at the top of its grid (newest first). If the year section doesn't exist yet in this category, create it with a new `<h1 class="archive-year" id="yearYYYY">` and a new `.card-grid`.
-
-Update the category's period chips too if you added a new year.
-
-### Step 8 — Update neighboring post-nav links
-
-The new post needs prev/next neighbors updated:
-
-- **Previously-newest post:** add a `<a class="post-nav-link post-nav-next">` pointing at the new post.
-- **Post before the new one in chronological order (the new post's Previous):** confirm its `<nav class="post-nav">` points correctly to the post that comes before it (unchanged) and does not yet have a "Next" — now add the new post as its Next.
-- The new post itself gets "Previous" pointing to the post before it and "Next" pointing to the post after it (if any).
-
-### Step 8b — Add a manifest row
-
-In `docs/superpowers/specs/2026-06-11-image-manifest.md`, add a row for the new post's hero illustration:
-
-| # | Slug | Seed | Subject prompt (final wording) | Alt text | KB |
-|---|---|---|---|---|---|
-| 17 | `<slug>` | `<seed>` | `<final prompt>` | `<alt text>` | `<file size in KB>` |
-
-### Step 9 — Update CHANGELOG.md (optional but recommended)
-
-In `CHANGELOG.md`, add a brief entry under the current date (or a new date heading):
+### 2. Write the file
 
 ```markdown
-## 2027-MM-DD
+---
+title: "Hook: The Phrase a Reader Would Search"
+date: 2026-11-09
+category: technology
+description: "One complete first-person sentence, about 140 characters."
+excerpt: "The card teaser, first person."
+heroAlt: "What the hero image shows, described plainly."
+dek: "Optional italic sub-headline."
+---
 
-### Content
-- New post: "<Post Title>" (category: <Category>). Slug: `<new-slug>`.
+The essay, in Markdown or HTML.
 ```
 
-This isn't strictly required for the site to work, but it keeps the project history readable.
+| Field | Required | Notes |
+|---|---|---|
+| **`title`** | ✅ | `<h1>`, `<title>`, cards, feed, JSON-LD |
+| **`date`** | ✅ | `YYYY-MM-DD`; sort order, byline, archive year, feed, sitemap |
+| **`category`** | ✅ | one of `reflection`, `society`, `politics`, `technology`, `travel` |
+| **`description`** | ✅ | meta, Open Graph, Twitter, JSON-LD |
+| **`excerpt`** | ✅ | cards and featured opener |
+| **`heroAlt`** | ✅ | hero and social image alt text |
+| **`dek`** | No | italic sub-headline |
+| **`minRead`** | No | pins the reading time; otherwise words divided by 200 |
+| **`updated`** | No | `YYYY-MM-DD` after a meaningful edit; feeds `dateModified` |
+| **`heroTitled`** | No | `true` only when the cover image carries the title |
+| **`listTitle`** | No | a shorter title for cards and prev/next |
+| **`guid`** | No | never for new posts; only legacy posts freeze one |
 
-### Step 10 — Preview locally
+`excerptHome` appears in old notes but no template reads it.
+
+### 3. Add the hero and thumbnail
+
+- Hero: `assets/images/posts/<slug>.jpg`, 3:2, 1536 x 1024 like the rest of the series, progressive JPEG, roughly 150 to 400 KB.
+- Thumbnail: `assets/images/posts/thumbs/<slug>.jpg`, 640px wide. The home card grid offers it in `srcset` (`640w`), so a missing thumbnail becomes a broken card image once the post is no longer the featured one.
+- Add a row to `docs/superpowers/specs/2026-06-11-image-manifest.md`.
+
+> [!WARNING]
+> On 2026-11-09 the newest post, `the-wait-was-worth-it-ios-27-siri-ai`, has no thumbnail. It is the featured opener today, which uses the full image, so nothing is broken yet. Add `thumbs/the-wait-was-worth-it-ios-27-siri-ai.jpg` before or with the next post. See [Runbooks](Runbooks).
+
+See [Hero photography](Hero-Photography) for how covers are made.
+
+### 4. Build and look
 
 ```bash
-python3 -m http.server 8000
+npm ci
+npm run build      # Eleventy into _site/, then Pagefind indexes it
+npm run serve      # live-reload dev server (search needs a full build first)
 ```
 
-Then in a browser:
+Check the home page (the new post should be the featured opener), the post page, its category page and `/archive` search.
 
-- <http://localhost:8000/> — confirm the new post appears as the featured opener (if newest) or as the first card in the grid; check the illustration, kicker, title, excerpt.
-- <http://localhost:8000/posts/<new-slug>.html> — confirm the post renders correctly (Manrope, kicker link works, hero illustration displays and bleeds past the text column, byline shows reading time, prev/next nav is present at the bottom).
-- <http://localhost:8000/archive.html> — confirm the new entry is in the right year section.
-- <http://localhost:8000/categories/<category>.html> — confirm the new entry is in this category page.
+### 5. Ship it
 
-Click around. Verify the kicker link from the post navigates correctly to the category page. Verify the category page links back to the post.
+Open a pull request to `main`. In the same change, following the release rules in `CLAUDE.md`:
 
-Resize the browser to ~375px wide to test mobile rendering.
+- add a `CHANGELOG.md` entry headed with the version, a title and the UTC merge time, copying the format of the entries already there (a new post is a patch release);
+- add a row to the README release table;
+- after merge, tag the merge commit: `git tag -a vX.Y.Z -m "..." && git push origin vX.Y.Z`.
 
-### Step 11 — Commit
+Merging triggers the site's Workers Build. See [Deployment and release](Deployment).
 
-Stage and commit with a descriptive message:
+## Editing an existing post
 
-```bash
-git add posts/<new-slug>.html \
-        assets/images/posts/<new-slug>.jpg \
-        index.html \
-        archive.html \
-        categories/<category>.html \
-        docs/superpowers/specs/2026-06-11-image-manifest.md \
-        CHANGELOG.md  # if you updated it
-# Also stage the neighboring post files whose post-nav changed:
-git add posts/<prev-slug>.html posts/<next-slug>.html
-git commit -m "Publish post: <Title>
+Edit its one file and build. Neighbours, cards and feed update themselves. Set `updated:` if the change is meaningful, so search engines see a real freshness date. Do not change the slug or the `guid`.
 
-<Brief 1-2 sentence summary of the essay and why it's being published now.>"
-```
+## Related pages
+- [Content and editorial](Content-and-Editorial): the writing rules.
+- [Hero photography](Hero-Photography): the cover image.
+- [Build pipeline](Build-Pipeline): what the build does with the file.
+- [Data model](Data-Model): every front matter field in detail.
+- [Deployment and release](Deployment): merge, build, tag.
 
-### Step 12 — Push
+Last checked: 2026-11-09
 
-```bash
-git push origin main
-```
+<details><summary>Sources in the repo</summary>
 
-Cloudflare Workers picks up the push, builds (which is just an asset-upload step since there's no build command), and deploys. Live within ~30 seconds.
-
-Verify on the live URL: <https://awonderfullife.ca/posts/<new-slug>.html>.
-
-## Working with Claude on a new post
-
-If you'd like Claude to help — drafting the post, writing the excerpt, picking the hero image, doing the multi-file updates — the workflow is:
-
-1. **Tell Claude the topic and category.** Provide the post title (or working draft), the category, the date.
-2. **Draft together.** Claude can help write the essay, but the voice should come from Vijay — Claude's role is structure, copy-edit, fact-check, not original prose generation.
-3. **Let Claude do the multi-file update.** Once the post is drafted and approved, Claude executes Steps 4–7 (create the post file, update index, update archive, update category page) atomically.
-4. **Vijay reviews the diff.** Spot-check the touchpoints.
-5. **Commit and push.**
-
-For larger structural changes (adding a new category, changing the site nav, adding RSS), the brainstorm → spec → plan → execute workflow is the right tool, not the new-post recipe above. See [AI-Assisted Development](AI-Assisted-Development).
-
-## Common pitfalls
-
-- **Wrong relative paths in `posts/<slug>.html`.** Post pages are at depth 1, so they need `../assets/...` for assets and `../categories/...` for category links. If your stylesheet doesn't load or your hero is broken, check this first.
-- **Forgot to update `archive.html` or the category page.** The post exists but is invisible on the homepage or unreachable from category browsing.
-- **Forgot to update neighboring posts' prev/next nav.** The new post's previous neighbor still shows no "Next" link; readers have no way to reach the new post from the previous one.
-- **Forgot to add the manifest row.** The illustration exists on disk but has no recorded seed, prompt, or alt text — a future regen becomes guesswork.
-- **Missing `· N MIN READ` in the byline.** Statically written; won't appear automatically.
-- **Wrong year section.** Easy to add the new post into the wrong `<h1 class="archive-year">` section. Sanity-check the date.
-- **Date format inconsistency.** Use `Month DD, YYYY` (title case) — CSS does the uppercasing where needed. Don't write `02/18/2026` or `Feb 18, 2026`.
-- **Hero illustration wrong filename.** The image must be named exactly `<slug>.jpg` — same string as the HTML filename.
-- **Markdown in the post body.** Don't paste a Markdown draft directly into `<div class="post-content">` and hope for the best. Convert `**bold**` to `<strong>bold</strong>`, `*italic*` to `<em>italic</em>`, etc. The May 2026 cleanup explicitly removed these markers; reintroducing them defeats the work.
-
-## Removing a post
-
-The mirror process. Remove the file, remove from `index.html`, remove from `archive.html`, remove from the category page, optionally remove the hero image. Add a note to CHANGELOG.md explaining why (most personal-blog "removals" should probably be "drafts" instead, i.e., keep the file but unlink it from the homepage).
-
-If the post was indexed by search engines, consider adding a `_redirects`-style rule pointing the old URL to a sensible replacement, or simply letting it return 404.
+- `CLAUDE.md` (Adding or modifying a post)
+- `src/content/posts/posts.11tydata.js`, `src/_layouts/post.njk`, `src/_includes/card-grid.njk`
+- `api/src/comments.ts`, `api/src/reactions.ts` (`SLUG_RE`)
+- `assets/images/posts/`, `assets/images/posts/thumbs/`
+</details>

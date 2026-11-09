@@ -1,122 +1,63 @@
-# The June 2026 Redesign
+<sub>[Home](Home) › Business and product › The June 2026 redesign</sub>
 
-On **2026-06-11**, the blog shipped its second major redesign — a "Quiet Magazine" pass that built on the editorial foundation laid in May. Where the May work established the typography, the five categories, and the editorial-blue palette, the June work refined the homepage structure, deepened the post-page experience, and — its most visible change — replaced every Picsum stand-in hero with a cohesive AI-generated editorial-illustration series.
+# The June 2026 redesign
 
-The full technical record lives in the CHANGELOG entry for 2026-06-11 and in the spec at `docs/superpowers/specs/2026-06-11-quiet-magazine-redesign-design.md`. This page is the narrative.
+The "Quiet Magazine" redesign, released as `v2.0.0` on 2026-06-11 (PR #2), gave the blog the page structure it still has: a featured opener and illustrated card grid on the home page, card grids on category pages, display-scale titles, breakout heroes, reading times and prev/next links on posts. It also replaced the sixteen stand-in images with a single generated illustration series. The rest of June then layered on glass, comments, an owned newsletter and, at the end, photoreal covers.
 
----
+> [!NOTE]
+> **At a glance:**
+> - Home: featured opener plus card grid (2-up then; 3-up since v2.16.5).
+> - Posts: display title, breakout hero, `N MIN READ`, prev and next.
+> - Images: 16 flat editorial illustrations (terracotta, slate blue, cream) from Cloudflare Workers AI, 1.5 MB in all.
+> - The illustrations were themselves replaced by photoreal covers within a week (v2.12.1, v2.14.0).
 
-## The design direction: Quiet Magazine
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Nunito, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"15px","primaryColor":"#FFFFFF","primaryTextColor":"#221F1E","primaryBorderColor":"#C9C2BE","lineColor":"#8A817C","clusterBkg":"#FAF8F6","clusterBorder":"#E4DEDA","edgeLabelBackground":"#FFFFFF","tertiaryColor":"#FAF8F6","cScale0":"#F3F1EF","cScaleLabel0":"#221F1E","cScaleInv0":"#8A817C","cScale1":"#FDE8EC","cScaleLabel1":"#7A0A20","cScaleInv1":"#E0193B","cScale2":"#E6F2FC","cScaleLabel2":"#123E66","cScaleInv2":"#2E7CC0","cScale3":"#FDF3DC","cScaleLabel3":"#5E4004","cScaleInv3":"#E39A0D","cScale4":"#F0EBFC","cScaleLabel4":"#3B2B70","cScaleInv4":"#7A5BD6","cScale5":"#E4F7EB","cScaleLabel5":"#0A4F25","cScaleInv5":"#18A04B","cScale6":"#F3F1EF","cScaleLabel6":"#221F1E","cScaleInv6":"#8A817C","cScale7":"#E6F2FC","cScaleLabel7":"#123E66","cScaleInv7":"#2E7CC0","cScale8":"#FDF3DC","cScaleLabel8":"#5E4004","cScaleInv8":"#E39A0D","cScale9":"#F0EBFC","cScaleLabel9":"#3B2B70","cScaleInv9":"#7A5BD6","cScale10":"#E4F7EB","cScaleLabel10":"#0A4F25","cScaleInv10":"#18A04B","cScale11":"#F3F1EF","cScaleLabel11":"#221F1E","cScaleInv11":"#8A817C","git0":"#F3F1EF","gitBranchLabel0":"#221F1E"}}}%%
+timeline
+  title June 2026 on top of Quiet Magazine
+  2026-06-11 : v2.0.0 Quiet Magazine : 16 generated illustrations
+  2026-06-14 : v2.1.0 API spine at api.awonderfullife.ca
+  2026-06-15 : SEO foundation : iCloud mail : Liquid Glass : owned newsletter and scheduled sends
+  2026-06-16 : house style : photoreal covers : comments : favicon
+  2026-06-18 : 3-up grid : wider layout : ambient backdrop : cache fix
+```
+*Read top to bottom: the redesign on the 11th, then a week of features that turned the blog into a small platform.*
 
-The name came from the aesthetic target: quieter than a loud editorial redesign, more considered than a generic blog, closer to the print magazines Vijay has long admired (the kind that use illustration rather than photography when photography would feel too obvious).
+## What changed
 
-The changes were organized into three areas:
-
-### Homepage: featured opener + illustrated card grid
-
-The May 2026 homepage was a thumbnail-led list — a `<ul>` of flex rows, thumbnail left, kicker/title/excerpt/date right. It was clean, but it treated all 16 posts as equal. The June redesign introduced hierarchy:
-
-- **Featured opener:** the most recent post gets a full-width slot at the top of the page — illustration at full width, kicker, title below. Implemented as `.featured` / `.featured-link`.
-- **Illustrated card grid:** the remaining 15 posts sit in a 2-column `.card-grid`, each card carrying the illustration, kicker, title, and excerpt. A `.container--wide` (1080px) widens the homepage frame so the grid breathes.
-
-The old `.post-list` / `.post-item` / `.post-thumb` components were removed entirely.
-
-### Category pages: card grids too
-
-The five category pages (`categories/{reflection,society,politics,technology,travel}.html`) followed the same upgrade — from plain archive lists to illustrated card grids. The faceted browsing strip (category pills + period chips) was preserved unchanged above the grid.
-
-### Single posts: breakout heroes, reading times, prev/next
-
-Each post page gained three things:
-
-1. **Breakout hero.** A `--breakout` `clamp()` on `.post-hero` lets the illustration bleed beyond the 800px text column without changing the text measure. The image feels cinematic on a wide screen while the post body stays legible.
-2. **Reading time.** The byline (`<p class="post-byline">`) now includes `· N MIN READ`, computed as words ÷ 200, rounded. The reading time is statically written into the HTML — no JavaScript.
-3. **Prev/next footer navigation.** A `<nav class="post-nav">` block at the bottom of each post links to the previous and next essays in chronological order. The components: `.post-nav`, `.post-nav-link`, `.post-nav-prev`, `.post-nav-next`, `.post-nav-label`, `.post-nav-title`.
-
-### About page: editorial portrait
-
-The author photo on `about.html` was switched from a round 150×150px portrait to an editorial 180×180px square frame — a small but deliberate shift away from the "social avatar" convention toward something that reads as a magazine contributor photo.
-
-### Type scale and body text
-
-- **Post H1:** scaled up to `clamp(2.2rem, 5vw, 3.2rem)` — display-scale, confident at all viewport widths. The May design used a fixed `2.25rem`.
-- **Body text:** scaled from 17px (1.0625rem) to 18px equivalent (`1.125rem` on `<p>` and `.post-content`). A small lift that improves long-form readability.
-
-### Stylesheet
-
-Dead thumbnail-list CSS was pruned (`.post-item`, `.post-thumb`, and related rules). New components were added. The stylesheet grew from 421 lines to **480 lines**.
-
----
+| Area | Before (May) | After (June 11) |
+|---|---|---|
+| **Home** | thumbnail list of every post | featured opener (newest post) and a 2-column illustrated card grid |
+| **Category pages** | compact lists | illustrated card grids, facets kept |
+| **Post title** | fixed `2.25rem` | `clamp(2.2rem, 5vw, 3.2rem)` |
+| **Hero** | inside the text column | breakout beyond the column with a `--breakout` clamp |
+| **Byline** | date only | `· N MIN READ` (words divided by 200) |
+| **Navigation** | none | prev and next at the foot of each post |
+| **About photo** | round | square editorial frame |
+| **Stylesheet** | about 421 lines | about 480 lines (today about 1,100) |
 
 ## The illustration series
 
-The headline change. All 16 Picsum stand-ins were replaced with a cohesive AI-generated editorial-illustration series.
+The images were produced with `docs/superpowers/tools/gen-hero.sh`, which calls a Cloudflare Workers AI image model with a fixed style prompt: flat editorial illustration, paper-grain texture, terracotta, slate blue and cream, no text. Every image was viewed and several were regenerated for style or cohesion; posts about real people used symbolic scenes rather than likenesses. Seeds, prompts and alt texts were recorded in `docs/superpowers/specs/2026-06-11-image-manifest.md`. The India and Pakistan image, rated weakest for cohesion, was regenerated in v2.1.1.
 
-### Style brief
+Within days the owner preferred photoreal covers: five in v2.12.1, the rest in v2.14.0, nine of them "composed" with the title in the image. The manifest was rewritten for the new series. See [Hero photography](Hero-Photography).
 
-- **Medium:** Cloudflare Workers AI, `flux-1-schnell` model (free tier).
-- **Style:** Flat editorial illustration — paper-cut layered shapes, no photography, no 3D rendering, no blur effects.
-- **Palette:** Terracotta, slate-blue, cream — consistent across all 16 images.
-- **People-posts rule:** For posts about real individuals (Ratan Tata, Trump vs Harris, India & Pakistan), the brief specified **symbolic no-likeness scenes** — the Ratan Tata image shows the Gateway of India and empty paper boats; the Trump vs Harris image shows two vintage microphones on a split background; the India & Pakistan image shows two kites with tangled strings above a wall. No faces, no portraits.
+## How it was built
 
-### The pipeline
+The work followed the project's brainstorm, spec, plan, execute method: a spec (`docs/superpowers/specs/2026-06-11-quiet-magazine-redesign-design.md`), a 13-task plan (`docs/superpowers/plans/2026-06-11-quiet-magazine-redesign.md`), and task-by-task execution with review between tasks. Three spec items were consciously dropped and recorded in the ROADMAP: Manrope 800 was never loaded, the background stayed pure white, and the 68-character measure was not adopted at the time (the column was narrowed later, in v2.15.0).
 
-A shell script at `docs/superpowers/tools/gen-hero.sh` handles generation:
+## Related pages
+- [The May 2026 redesign](The-May-2026-Redesign): the foundation this built on.
+- [Design system](Design-System): the design today.
+- [Hero photography](Hero-Photography): the image series since.
+- [Release history](Release-History): every June release.
+- [Decisions log](Decisions-Log): why illustration, then photography.
 
-```bash
-docs/superpowers/tools/gen-hero.sh <slug> "<subject prompt>" <seed>
-```
+Last checked: 2026-11-09
 
-It calls the Workers AI REST API, saves the result to `assets/images/posts/<slug>.jpg`, and prints the file size. Credentials live at `$HOME/.cloudflare_ai_token` (API token) and `$HOME/.cloudflare_ai_account` (account ID) — **never committed to the repo**.
+<details><summary>Sources in the repo</summary>
 
-### QC and regenerations
-
-Every image was individually viewed after generation. Several were regenerated:
-
-- **Style fail — Siri image (initial attempt):** the first run for `siris-major-ai-overhaul` produced a photorealistic render, not a flat editorial illustration. The prompt was tightened with explicit no-photorealism, no-3D-shading, paper-cut-shapes language; the regeneration passed.
-- **Quality regenerations:** the `how-integrity-and-empathy-define-us` and `leadership-contrasts-in-u-s-election` heroes were each regenerated once for quality and stronger series cohesion before being accepted.
-- **Gallery-pass review:** after all 16 images were generated and accepted individually, a gallery-level cohesion review rated the series overall. 15 images were rated solid; the India-and-Pakistan image passed QC but was noted as the weakest for cohesion. See "Known follow-up" below.
-
-### The manifest
-
-Full provenance for all 16 images is recorded at `docs/superpowers/specs/2026-06-11-image-manifest.md` — one row per image with: slug, seed, final subject prompt, alt text, and file size in KB. Total payload: **1.5 MB for 16 images**.
-
-### Alt text
-
-Every hero `alt` attribute was rewritten to describe what the illustration *shows* rather than restating the post title. Examples:
-
-- `alt="A lone figure with a backpack walks across a stone arch bridge over still water, a wooden scaffolding ladder leaning on the right side, bare trees framing the scene in cream, terracotta, and slate-blue tones."`
-- `alt="Two flat paper-cut kites — one large bright green kite (center) and one smaller yellow-green kite (left) — fly above a crenellated terracotta wall under a pale dusk sky, with a large orange setting sun disk at right."`
-
-This closed the *Alt text simplification* item from the ROADMAP.
-
----
-
-## How it was executed
-
-The redesign ran via **subagent-driven development** — independent tasks dispatched to separate subagents, each with isolated context, followed by spec-compliance and code-quality review subagents. Two-stage reviews (spec-compliance, then code quality) ran between task batches.
-
-Vijay authorized the work **end-to-end autonomously** — the full redesign and illustration series shipped without per-commit interruptions. He reviewed the diff at PR stage.
-
----
-
-## Known follow-up
-
-**India-and-Pakistan hero regeneration.** The `india-and-pakistan-twin-dreams-divided-bound-by-hope.jpg` illustration passed QC but was rated weakest for series cohesion in the gallery review. It will be regenerated via `gen-hero.sh` once the Cloudflare Workers AI daily free-tier quota resets, then the manifest row will be updated. Tracked in [Roadmap](Roadmap).
-
----
-
-## What changed in numbers
-
-| Metric | Before (May) | After (June) |
-|---|---|---|
-| Stylesheet lines | ~421 | ~480 |
-| Homepage layout | Thumbnail list | Featured opener + 2-col card grid |
-| Category page layout | Compact archive list | Illustrated card grid |
-| Hero images | 16 Picsum stand-ins | 16 AI-generated illustrations |
-| Total hero payload | ~2.5 MB (variable Picsum) | 1.5 MB (16 images) |
-| Post H1 size | `2.25rem` fixed | `clamp(2.2rem, 5vw, 3.2rem)` |
-| Body text size | 17px | 18px (`1.125rem`) |
-| Reading times | None | `· N MIN READ` in every byline |
-| Prev/next navigation | None | `.post-nav` footer on every post |
-| About photo | Round 150×150 | Square 180×180 editorial frame |
+- `docs/superpowers/specs/2026-06-11-quiet-magazine-redesign-design.md`, `docs/superpowers/plans/2026-06-11-quiet-magazine-redesign.md`
+- `docs/superpowers/specs/2026-06-11-image-manifest.md`, `docs/superpowers/tools/gen-hero.sh`
+- `CHANGELOG.md` (v2.0.0 to v2.17.2), `ROADMAP.md` (Accepted deviations)
+</details>
